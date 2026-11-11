@@ -1,14 +1,14 @@
 "use client";
 
 import { useStore } from "@/lib/store";
-import ProductActions from "@/components/ProductActions";
+import ProductActions from "@/components/product/ProductActions";
 import Link from "next/link";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
+import { ProductCardDetails } from "@/components/product/ProductCardDetails";
 
 export default function WishlistView() {
   const { wishlist, toggleWishlist, collectionError } = useStore();
@@ -38,15 +38,7 @@ export default function WishlistView() {
             href={`/${product.category}/${product.slug}`}
             className="block p-5"
           >
-            <Image
-              src={product.image}
-              alt={product.title}
-              width={240}
-              height={240}
-              className="h-48 w-full object-contain"
-            />
-            <h2 className="text-base font-semibold">{product.title}</h2>
-            <p className="text-primary">${product.price.toFixed(2)}</p>
+            <ProductCardDetails product={product} />
           </Link>
           <div className="p-5 pt-0">
             <ProductActions product={product} />

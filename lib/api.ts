@@ -1,10 +1,13 @@
 import "server-only";
 
-import apiFetch, { unwrap } from "@/components/utils/apiFetch";
+import apiFetch, { unwrap, unwrapPage } from "@/components/utils/apiFetch";
+import { normalizeProduct } from "@/lib/product";
 import type {
   Banner,
   BackendUser,
+  BackendResponseFormat,
   CartItem,
+  CursorPageResponse,
   Order,
   Product,
   ProductListResponse,
@@ -13,18 +16,26 @@ import type {
 } from "@/types/backend";
 
 export const listProducts = async (): Promise<Product[]> =>
-  unwrap(await apiFetch<ProductListResponse>("/api/products/")) as Product[];
+  unwrapPage(
+    await apiFetch<ProductListResponse>("/api/products/"),
+  ).results.map(normalizeProduct);
 
 export const getProduct = async (slug: string) =>
-  unwrap(await apiFetch<ProductResponse>(`/api/products/${slug}/`));
+  normalizeProduct(
+    unwrap(await apiFetch<ProductResponse>(`/api/products/${slug}/`)),
+  );
 
 export const listBanners = async (): Promise<Banner[]> =>
   unwrap(
-    await apiFetch< Banner[] | { data: Banner[] }>("/api/banners/"),
+    await apiFetch<Banner[] | BackendResponseFormat<Banner[]>>("/api/banners/"),
   );
 
 export const getBanner = async (id: string | number) =>
-  unwrap(await apiFetch<Banner | { data: Banner }>(`/api/banners/${id}/`));
+  unwrap(
+    await apiFetch<Banner | BackendResponseFormat<Banner>>(
+      `/api/banners/${id}/`,
+    ),
+  );
 
 export const createBanner = async (body: FormData) =>
   apiFetch<Banner>("/api/banners/", { method: "POST", body });
@@ -37,12 +48,16 @@ export const deleteBanner = (id: string | number) =>
 
 export const listEventBanners = async (): Promise<Banner[]> =>
   unwrap(
-    await apiFetch<Banner[] | { data: Banner[] }>("/api/event-banners/"),
+    await apiFetch<Banner[] | BackendResponseFormat<Banner[]>>(
+      "/api/event-banners/",
+    ),
   ) as Banner[];
 
 export const getEventBanner = async (id: string | number) =>
   unwrap(
-    await apiFetch<Banner | { data: Banner }>(`/api/event-banners/${id}/`),
+    await apiFetch<Banner | BackendResponseFormat<Banner>>(
+      `/api/event-banners/${id}/`,
+    ),
   );
 
 export const createEventBanner = async (body: FormData | Partial<Banner>) =>
@@ -64,14 +79,21 @@ export const deleteEventBanner = (id: string | number) =>
   apiFetch<void>(`/api/event-banners/${id}/`, { method: "DELETE" });
 
 export const getCurrentUser = async () =>
-  unwrap(await apiFetch<BackendUser | { data: BackendUser }>("/api/auth/me/"));
+  unwrap(
+    await apiFetch<BackendUser | BackendResponseFormat<BackendUser>>(
+      "/api/auth/me/",
+    ),
+  );
 
 export const updateCurrentUser = async (body: Partial<BackendUser>) =>
   unwrap(
-    await apiFetch<BackendUser | { data: BackendUser }>("/api/auth/me/", {
+    await apiFetch<BackendUser | BackendResponseFormat<BackendUser>>(
+      "/api/auth/me/",
+      {
       method: "PATCH",
       body: JSON.stringify(body),
-    }),
+      },
+    ),
   );
 
 export const createOrder = async (
@@ -79,39 +101,48 @@ export const createOrder = async (
   items: { product_id: number; quantity: number }[],
 ) =>
   unwrap(
-    await apiFetch<Order | { data: Order }>("/api/orders/", {
+    await apiFetch<Order | BackendResponseFormat<Order>>("/api/orders/", {
       method: "POST",
       body: JSON.stringify({ shipping_address: shippingAddress, items }),
     }),
   );
 
 export const listOrders = async (): Promise<Order[]> =>
-  unwrap(
-    await apiFetch<Order[] | { data: Order[] }>("/api/orders/"),
-  ) as Order[];
+  unwrapPage(
+    await apiFetch<CursorPageResponse<Order>>("/api/orders/"),
+  ).results;
 
 export const getOrder = async (id: string | number) =>
-  unwrap(await apiFetch<Order | { data: Order }>(`/api/orders/${id}/`));
+  unwrap(
+    await apiFetch<Order | BackendResponseFormat<Order>>(
+      `/api/orders/${id}/`,
+    ),
+  );
 
 export const updateOrder = async (id: string | number, status: string) =>
   unwrap(
-    await apiFetch<Order | { data: Order }>(`/api/orders/${id}/`, {
+    await apiFetch<Order | BackendResponseFormat<Order>>(
+      `/api/orders/${id}/`,
+      {
       method: "PATCH",
       body: JSON.stringify({ status }),
-    }),
+      },
+    ),
   );
 
 export const deleteOrder = (id: string | number) =>
   apiFetch<void>(`/api/orders/${id}/`, { method: "DELETE" });
 
 export const listCartItems = async (): Promise<CartItem[]> =>
-  unwrap(
-    await apiFetch<CartItem[] | { data: CartItem[] }>("/api/u/cart-items/"),
-  ) as CartItem[];
+  unwrapPage(
+    await apiFetch<CursorPageResponse<CartItem>>("/api/u/cart-items/"),
+  ).results;
 
 export const getCartItem = async (id: string | number) =>
   unwrap(
-    await apiFetch<CartItem | { data: CartItem }>(`/api/u/cart-items/${id}/`),
+    await apiFetch<CartItem | BackendResponseFormat<CartItem>>(
+      `/api/u/cart-items/${id}/`,
+    ),
   );
 
 export const addCartItem = async (
@@ -120,15 +151,18 @@ export const addCartItem = async (
   user?: number,
 ) =>
   unwrap(
-    await apiFetch<CartItem | { data: CartItem }>("/api/u/cart-items/", {
+    await apiFetch<CartItem | BackendResponseFormat<CartItem>>(
+      "/api/u/cart-items/",
+      {
       method: "POST",
       body: JSON.stringify({ ...(user === undefined ? {} : { user }), product, quantity }),
-    }),
+      },
+    ),
   );
 
 export const updateCartItem = async (id: string | number, quantity: number) =>
   unwrap(
-    await apiFetch<CartItem | { data: CartItem }>(
+    await apiFetch<CartItem | BackendResponseFormat<CartItem>>(
       `/api/u/cart-items/${id}/`,
       {
         method: "PATCH",
@@ -141,25 +175,26 @@ export const removeCartItem = (id: string | number) =>
   apiFetch<void>(`/api/u/cart-items/${id}/`, { method: "DELETE" });
 
 export const listWishlistItems = async (): Promise<WishlistItem[]> =>
-  unwrap(
-    await apiFetch<WishlistItem[] | { data: WishlistItem[] }>(
-      "/api/u/wish-list/",
-    ),
-  ) as WishlistItem[];
+  unwrapPage(
+    await apiFetch<CursorPageResponse<WishlistItem>>("/api/u/wish-list/"),
+  ).results;
 
 export const getWishlistItem = async (id: string | number) =>
   unwrap(
-    await apiFetch<WishlistItem | { data: WishlistItem }>(
+    await apiFetch<WishlistItem | BackendResponseFormat<WishlistItem>>(
       `/api/u/wish-list/${id}/`,
     ),
   );
 
 export const addWishlistItem = async (product: number, user?: number) =>
   unwrap(
-    await apiFetch<WishlistItem | { data: WishlistItem }>("/api/u/wish-list/", {
+    await apiFetch<WishlistItem | BackendResponseFormat<WishlistItem>>(
+      "/api/u/wish-list/",
+      {
       method: "POST",
       body: JSON.stringify({ ...(user === undefined ? {} : { user }), product }),
-    }),
+      },
+    ),
   );
 
 export const updateWishlistItem = async (
@@ -167,7 +202,7 @@ export const updateWishlistItem = async (
   product: number,
 ) =>
   unwrap(
-    await apiFetch<WishlistItem | { data: WishlistItem }>(
+    await apiFetch<WishlistItem | BackendResponseFormat<WishlistItem>>(
       `/api/u/wish-list/${id}/`,
       {
         method: "PATCH",
@@ -198,16 +233,6 @@ export const updateProduct = (id: string | number, body: Partial<Product>) =>
 
 export const deleteProduct = (id: string | number) =>
   apiFetch<void>(`/api/products/${id}/`, { method: "DELETE" });
-
-export function normalizeProduct(product: Product): Product {
-  return {
-    ...product,
-    title: product.title ?? product.name ?? "Product",
-    category: product.category ?? "products",
-    image: product.image ?? "/images/hero1.jpg",
-    price: Number(product.price),
-  };
-}
 
 export async function EventSaleImageUrl(): Promise<Banner[]> {
   return listEventBanners();

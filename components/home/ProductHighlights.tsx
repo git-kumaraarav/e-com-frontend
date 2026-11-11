@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { ProductListing } from "@/components/ProductListing";
+import { ProductListing } from "@/components/product/ProductListing";
 import type { Product } from "@/types/backend";
 
 type ProductHighlightsProps = {

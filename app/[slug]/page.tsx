@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Product } from "@/types/backend";
-import { ProductListing } from "@/components/ProductListing";
-import { listProducts, normalizeProduct } from "@/lib/api";
+import { ProductListing } from "@/components/product/ProductListing";
+import { listProducts } from "@/lib/api";
+import { connection } from "next/server";
 
 type ListingPageProps = {
   params: Promise<{
@@ -13,11 +14,12 @@ type ListingPageProps = {
 export const instant = false;
 
 const ListingPage = async ({ params }: ListingPageProps) => {
+  await connection();
   await params;
   let products: Product[] = [];
 
   try {
-    products = (await listProducts()).map(normalizeProduct);
+    products = await listProducts();
   } catch (error) {
     console.error("Unable to load products:", error);
   }

@@ -2,8 +2,8 @@
 import { cn } from "@/lib/utils";
 import type { Banner } from "@/types/backend";
 import { listBanners } from "@/lib/api";
-import HeroCaroursel from "@/components/heroCarousel";
-import EventSale from "@/components/eventSale";
+import HeroCaroursel from "@/components/carousel/heroCarousel";
+import EventSale from "@/components/carousel/eventSale";
 
 const Hero = async ({ className }: { className?: string }) => {
   let banners: Banner[] = [];

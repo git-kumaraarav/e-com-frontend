@@ -3,6 +3,7 @@ import "server-only";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { UnauthorizedError } from "@/lib/errors";
+import type { BackendResponseFormat, CursorPage } from "@/types/backend";
 
 export const instant = false; 
 
@@ -22,7 +23,6 @@ export default async function apiFetch<T>(
 
   const session = await getServerSession(authOptions);
   const accessToken = session?.accessToken;
-
   const headers = new Headers(options.headers);
 
   headers.set("Accept", "application/json");
@@ -58,16 +58,20 @@ export default async function apiFetch<T>(
   return (await response.json()) as T;
 }
 
-export function unwrap<T>(response: T | BackendResponse<T>): T {
+export function unwrap<T>(response: T | BackendResponseFormat<T>): T {
   if (
     response &&
     typeof response === "object" &&
     "data" in response &&
-    (response as BackendResponse<T>).data !== undefined
+    (response as BackendResponseFormat<T>).data !== undefined
   ) {
-    return (response as BackendResponse<T>).data as T;
+    return (response as BackendResponseFormat<T>).data as T;
   }
   return response as T;
 }
 
-type BackendResponse<T> = { data?: T };
+export function unwrapPage<T>(
+  response: CursorPage<T> | BackendResponseFormat<CursorPage<T>>,
+): CursorPage<T> {
+  return unwrap(response);
+}

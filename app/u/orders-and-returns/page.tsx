@@ -3,11 +3,12 @@ import { Alert } from "@/components/ui/alert";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { listOrders } from "@/lib/api";
 import type { Order } from "@/types/backend";
+import { connection } from "next/server";
 
 export const instant = false;
 
 export default async function OrdersPage() {
-  
+  await connection();
   let orders: Order[] = [];
   try {
     orders = await listOrders();
@@ -37,7 +38,7 @@ export default async function OrdersPage() {
             </div>
             <div className="text-right">
               <p className="font-medium capitalize">{order.status ?? "pending"}</p>
-              {order.total !== undefined && <p>${Number(order.total).toFixed(2)}</p>}
+              {order.total !== undefined && <p>₹{Number(order.total).toFixed(2)}</p>}
             </div>
           </CardContent>
         </Card>

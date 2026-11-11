@@ -1,5 +1,5 @@
-import CartView from '@/components/CartView';
-import WishlistView from '@/components/WishlistView';
+import CartView from '@/components/cart/CartView';
+import WishlistView from '@/components/cart/WishlistView';
 import {cn} from '@/lib/utils';
 
 const CartPage = ({ className }: { className?: string }) => {

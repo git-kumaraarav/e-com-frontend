@@ -55,7 +55,7 @@ export default function CartView() {
               <CardTitle className="text-base">
                 <Link href={`/${item.category}/${item.slug}`}>{item.title}</Link>
               </CardTitle>
-              <p>${item.price.toFixed(2)}</p>
+              <p>₹{item.price.toFixed(2)}</p>
               <div className="flex items-center gap-2">
                 <Input
                   className="h-9 w-20"
@@ -86,7 +86,7 @@ export default function CartView() {
           <CardTitle>Order summary</CardTitle>
           <div className="flex justify-between">
             <span>Total</span>
-            <strong>${cartTotal.toFixed(2)}</strong>
+            <strong>₹{cartTotal.toFixed(2)}</strong>
           </div>
           <Link
             href="/checkout"

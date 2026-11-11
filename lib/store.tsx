@@ -13,6 +13,7 @@ import {
   updateRemoteCartItem,
 } from "@/components/actions/collections";
 import { getSession } from "next-auth/react";
+import { usePathname, useRouter } from "next/navigation";
 import { getAuthenticatedState } from "@/components/actions/authenticatedState";
 import {
   clearPersistedUserData,
@@ -56,6 +57,8 @@ type StoreContextValue = {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [cart, setCartItems] = useState<CartState[]>([]);
   const [wishlist, setWishlistItems] = useState<WishlistState[]>([]);
   const [user, setUser] = useState<User | null>(null);
@@ -198,6 +201,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  const requireAuthentication = useCallback(() => {
+    if (user) return true;
+
+    const callbackUrl = pathname || "/";
+    router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+    return false;
+  }, [pathname, router, user]);
+
   const value = useMemo<StoreContextValue>(
     () => ({
       cart,
@@ -209,46 +220,37 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         0,
       ),
       addToCart: async (product) => {
+        if (!requireAuthentication()) return;
+
         const existing = cart.find((item) => item.id === product.id);
-        if (user) {
-          try {
-            const quantity = existing ? existing.quantity + 1 : 1;
-            const remote = existing?.backendId
-              ? await updateRemoteCartItem(existing.backendId, quantity)
-              : await createRemoteCartItem(product.id, quantity);
-            setCartItems((items) =>
-              existing
-                ? items.map((item) =>
-                    item.id === product.id
-                      ? { ...item, quantity, backendId: remote.id }
-                      : item,
-                  )
-                : [...items, { ...product, quantity: 1, backendId: remote.id }],
-            );
-            setCollectionError(null);
-            return;
-          } catch (error) {
-            reportCollectionError(
-              "Unable to add item to cart:",
-              "Unable to update your cart.",
-              error,
-            );
-            return;
-          }
+        try {
+          const quantity = existing ? existing.quantity + 1 : 1;
+          const remote = existing?.backendId
+            ? await updateRemoteCartItem(existing.backendId, quantity)
+            : await createRemoteCartItem(product.id, quantity);
+          setCartItems((items) =>
+            existing
+              ? items.map((item) =>
+                  item.id === product.id
+                    ? { ...item, quantity, backendId: remote.id }
+                    : item,
+                )
+              : [...items, { ...product, quantity: 1, backendId: remote.id }],
+          );
+          setCollectionError(null);
+        } catch (error) {
+          reportCollectionError(
+            "Unable to add item to cart:",
+            "Unable to update your cart.",
+            error,
+          );
         }
-        setCartItems((items) =>
-          existing
-            ? items.map((item) =>
-                item.id === product.id
-                  ? { ...item, quantity: item.quantity + 1 }
-                  : item,
-              )
-            : [...items, { ...product, quantity: 1 }],
-        );
       },
       updateQuantity: async (id, quantity) => {
+        if (!requireAuthentication()) return;
+
         const item = cart.find((entry) => entry.id === id);
-        if (user && item?.backendId) {
+        if (item?.backendId) {
           try {
             if (quantity > 0)
               await updateRemoteCartItem(item.backendId, quantity);
@@ -272,8 +274,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         );
       },
       removeFromCart: async (id) => {
+        if (!requireAuthentication()) return;
+
         const item = cart.find((entry) => entry.id === id);
-        if (user && item?.backendId) {
+        if (item?.backendId) {
           try {
             await deleteRemoteCartItem(item.backendId);
             setCollectionError(null);
@@ -289,29 +293,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setCartItems((items) => items.filter((entry) => entry.id !== id));
       },
       toggleWishlist: async (product) => {
+        if (!requireAuthentication()) return;
+
         const existing = wishlist.find((item) => item.id === product.id);
-        if (user) {
-          try {
-            if (existing?.backendId)
-              await deleteRemoteWishlistItem(existing.backendId);
-            else {
-              const remote = await createRemoteWishlistItem(product.id);
-              setWishlistItems((items) => [
-                ...items,
-                { ...product, backendId: remote.id },
-              ]);
-              setCollectionError(null);
-              return;
-            }
+        try {
+          if (existing?.backendId)
+            await deleteRemoteWishlistItem(existing.backendId);
+          else {
+            const remote = await createRemoteWishlistItem(product.id);
+            setWishlistItems((items) => [
+              ...items,
+              { ...product, backendId: remote.id },
+            ]);
             setCollectionError(null);
-          } catch (error) {
-            reportCollectionError(
-              "Unable to update wishlist:",
-              "Unable to update your wishlist.",
-              error,
-            );
             return;
           }
+          setCollectionError(null);
+        } catch (error) {
+          reportCollectionError(
+            "Unable to update wishlist:",
+            "Unable to update your wishlist.",
+            error,
+          );
+          return;
         }
         setWishlistItems((items) =>
           existing
@@ -331,6 +335,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       cart,
       collectionError,
       reportCollectionError,
+      requireAuthentication,
       clearUserData,
       setCart,
       setWishlist,

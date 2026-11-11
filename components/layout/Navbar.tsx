@@ -18,9 +18,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import SearchBox from "@/components/SearchBox";
+import SearchBox from "@/components/shared/SearchBox";
 import { useStore } from "@/lib/store";
-import ThemeChanger from "@/components/ThemeChanger";
+import ThemeChanger from "@/components/shared/ThemeChanger";
 import { signOut } from "next-auth/react";
 
 import {

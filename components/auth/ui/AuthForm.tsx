@@ -1,27 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { registerAction } from "@/components/actions/register";
-import type { AuthFormState } from "@/types/auth";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUserPlus } from "@fortawesome/free-solid-svg-icons";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
-
-const initialState: AuthFormState = { errors: {} };
+import GoogleSignInButton from "@/components/auth/ui/GoogleSignInButton";
+import AuthDivider from "@/components/auth/ui/AuthDivider";
+import { useAuthForm } from "@/components/auth/logic/useAuthForm";
 
 export default function AuthForm() {
-  const router = useRouter();
-  const [state, formAction, pending] = useActionState(registerAction, initialState);
-
-  useEffect(() => {
-    if (state.registered) router.push("/login");
-  }, [router, state.registered]);
+  const { state, formAction, pending } = useAuthForm();
 
   return (
     <Card className="w-full max-w-md shadow-lg">
@@ -29,11 +20,7 @@ export default function AuthForm() {
         <CardContent className="space-y-4 p-6">
           <CardTitle className="text-center text-2xl">Create an account</CardTitle>
           <GoogleSignInButton />
-          <div className="flex items-center gap-3 py-1 text-sm text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            <span>or</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          <AuthDivider />
           <Input required name="name" placeholder="Full name" />
           <Input required name="email" type="email" placeholder="Email" />
           <Input required name="password" type="password" minLength={8} placeholder="Password" />

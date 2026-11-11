@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Montserrat, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import Navbar from "@/components/sections/Navbar";
-import Footer from "@/components/sections/Footer";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
 import { StoreProvider } from "@/lib/store";
 
 const montserratHeading = Montserrat({
@@ -11,7 +11,7 @@ const montserratHeading = Montserrat({
   variable: "--font-heading",
 });
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         "font-sans",
         inter.variable,
         montserratHeading.variable,
-        "scrollbar-none scrollbar-track-background scrollbar-thumb-primary md:scrollbar-thin "
+        "scrollbar-none",
       )}
     >
       <body className="">

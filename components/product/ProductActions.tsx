@@ -16,6 +16,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 
 export default function ProductActions({ product }: { product: Product }) {
+
   const { addToCart, updateQuantity, toggleWishlist, isWishlisted, cart } =
     useStore();
   const [isCartPending, setIsCartPending] = useState(false);

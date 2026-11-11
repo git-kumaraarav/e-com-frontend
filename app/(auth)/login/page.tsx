@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
+import GoogleSignInButton from "@/components/auth/ui/GoogleSignInButton";
+import AuthDivider from "@/components/auth/ui/AuthDivider";
 import { useStore } from "@/lib/store";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faRightToBracket } from "@fortawesome/free-solid-svg-icons";
@@ -60,11 +61,7 @@ function LoginForm() {
         {error && <p className="text-center text-red-500">{error}</p>}
         <div className="flex flex-col justify-center gap-2">
           <GoogleSignInButton callbackUrl={callbackUrl} />
-          <div className="flex items-center gap-3 py-1 text-sm text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            <span>or</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          <AuthDivider />
           <label htmlFor="email">Email</label>
           <Input
             id="email"

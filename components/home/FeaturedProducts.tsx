@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Product } from "@/types/backend";
-import { ProductListing } from "@/components/ProductListing";
+import { ProductListing } from "@/components/product/ProductListing";
 
 export default function FeaturedProducts({ products }: { products: Product[] }) {
   return (

@@ -11,9 +11,14 @@ import {
   removeWishlistItem,
   updateCartItem,
 } from "@/lib/api";
-import { normalizeProduct } from "@/lib/api";
+import { normalizeProduct } from "@/lib/product";
 import { UnauthorizedError } from "@/lib/errors";
-import type { CartItem, Product, WishlistItem } from "@/types/backend";
+import type {
+  CartItem,
+  Product,
+  ProductPayload,
+  WishlistItem,
+} from "@/types/backend";
 
 export type ClientCartItem = Omit<CartItem, "product"> & { product: Product };
 export type ClientWishlistItem = Omit<WishlistItem, "product"> & {
@@ -21,7 +26,7 @@ export type ClientWishlistItem = Omit<WishlistItem, "product"> & {
 };
 
 async function resolveProduct(
-  product: number | Product,
+  product: number | Product | ProductPayload,
   products: Map<number, Product>,
   pendingProducts: Map<number, Promise<Product>>,
   productListPromise: Promise<Product[]>,
@@ -44,7 +49,7 @@ async function resolveProduct(
       if (!productSummary?.slug) {
         throw new Error(`Product ${product} does not have a slug.`);
       }
-      return getProduct(productSummary.slug).then(normalizeProduct);
+      return getProduct(productSummary.slug);
     })
     .then((resolved) => {
       products.set(resolved.id, resolved);
@@ -76,7 +81,7 @@ export async function loadCollections(): Promise<{
       (item) => typeof item.product === "number",
     );
     const productListPromise = hasNumericProduct
-      ? listProducts().then((items) => items.map(normalizeProduct))
+      ? listProducts()
       : Promise.resolve([]);
 
     return {

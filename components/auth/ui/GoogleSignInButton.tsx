@@ -1,32 +1,16 @@
 "use client";
 
-import { signIn } from "next-auth/react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
+import { useGoogleSignIn } from "@/components/auth/logic/useGoogleSignIn";
 
 interface GoogleSignInButtonProps {
   callbackUrl?: string;
 }
 
 export default function GoogleSignInButton({ callbackUrl = "/" }: GoogleSignInButtonProps) {
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
-  async function handleSignIn() {
-    setError(null);
-    setPending(true);
-
-    try {
-      await signIn("google", { callbackUrl });
-    } catch (error) {
-      console.error("Google sign-in failed:", error);
-      setError("Unable to sign in with Google.");
-    } finally {
-      setPending(false);
-    }
-  }
+  const { error, pending, handleSignIn } = useGoogleSignIn(callbackUrl);
 
   return (
     <div className="space-y-2">

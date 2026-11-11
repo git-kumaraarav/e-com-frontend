@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import UnderConstruction from "@/components/UnderConstruction";
+import UnderConstruction from "@/components/shared/UnderConstruction";
 
 export const instant = false;
 

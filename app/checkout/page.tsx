@@ -53,7 +53,7 @@ export default function CheckoutPage() {
           Continue to payment
         </Button>
       </CardContent></Card></form>
-      <Card className="h-fit shadow"><CardContent><CardTitle>Total</CardTitle><p className="text-2xl font-bold">${cartTotal.toFixed(2)}</p></CardContent></Card>
+      <Card className="h-fit shadow"><CardContent><CardTitle>Total</CardTitle><p className="text-2xl font-bold">₹{cartTotal.toFixed(2)}</p></CardContent></Card>
     </div>
   );
 }
