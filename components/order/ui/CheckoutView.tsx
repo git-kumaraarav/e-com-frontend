@@ -2,19 +2,14 @@
 
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faCheckCircle,
-  faClock,
-  faCreditCard,
-  faPlus,
-} from "@fortawesome/free-solid-svg-icons";
+import { faCreditCard, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { AddressCard } from "@/components/account/ui/AddressCard";
 import { AddressForm } from "@/components/account/ui/AddressForm";
+import { OrderConfirmationCard } from "@/components/order/ui/OrderConfirmationCard";
 import { useCheckout } from "@/components/order/logic/useCheckout";
-import { calculateOrderTotal, formatShippingAddress } from "@/lib/order-utils";
 import type { Address } from "@/types/backend";
 
 export function CheckoutView({
@@ -42,99 +37,13 @@ export function CheckoutView({
   } = useCheckout(initialAddresses);
 
   if (activeOrder) {
-    const orderItems = activeOrder.items ?? [];
-    const orderTotal = calculateOrderTotal(orderItems);
-    const shippingText = formatShippingAddress(activeOrder.shipping_address);
-
     return (
-      <Card className="mx-auto max-w-2xl shadow-sm">
-        <CardContent className="space-y-5 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 text-primary">
-              <FontAwesomeIcon
-                icon={activeOrder.is_paid ? faCheckCircle : faClock}
-                className="size-6"
-                aria-hidden="true"
-              />
-              <CardTitle className="text-2xl">
-                {activeOrder.is_paid
-                  ? "Payment confirmed"
-                  : "Order created — payment pending"}
-              </CardTitle>
-            </div>
-            <Badge>{activeOrder.is_paid ? "Paid" : "Payment pending"}</Badge>
-          </div>
-
-          <div className="space-y-1 text-sm">
-            <p>
-              Order ID: <span className="font-mono">{activeOrder.id}</span>
-            </p>
-            {activeOrder.remote_payment_id && (
-              <p className="text-muted-foreground">
-                Payment ID:{" "}
-                <span className="font-mono">
-                  {activeOrder.remote_payment_id}
-                </span>
-              </p>
-            )}
-            {shippingText && (
-              <p className="text-muted-foreground">Ship to: {shippingText}</p>
-            )}
-          </div>
-
-          {orderItems.length > 0 && (
-            <ul className="divide-y divide-border rounded-md border border-border px-4 text-sm">
-              {orderItems.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-center justify-between gap-4 py-2.5"
-                >
-                  <div>
-                    <p className="font-medium">{item.product_name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Size: {item.product_size} &middot; Qty: {item.quantity}
-                    </p>
-                  </div>
-                  <p className="font-semibold">
-                    ₹{Number(item.subtotal).toFixed(2)}
-                  </p>
-                </li>
-              ))}
-              <li className="flex items-center justify-between py-2.5 font-bold">
-                <span>Total</span>
-                <span>₹{orderTotal.toFixed(2)}</span>
-              </li>
-            </ul>
-          )}
-
-          {error && <Alert variant="destructive">{error}</Alert>}
-
-          <div className="flex flex-wrap gap-3 pt-2">
-            {!activeOrder.is_paid && activeOrder.remote_order_id && (
-              <Button type="button" disabled={paying} onClick={retryPayment}>
-                <FontAwesomeIcon
-                  icon={faCreditCard}
-                  className="size-4"
-                  aria-hidden="true"
-                />
-                {paying ? "Processing payment..." : "Complete payment"}
-              </Button>
-            )}
-            <Link
-              href={`/u/orders-and-returns/${activeOrder.id}`}
-              className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
-            >
-              View order details
-            </Link>
-            <Link
-              href="/"
-              className="inline-flex h-10 items-center justify-center rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-muted"
-            >
-              Continue shopping
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+      <OrderConfirmationCard
+        order={activeOrder}
+        paying={paying}
+        error={error}
+        onRetryPayment={retryPayment}
+      />
     );
   }
 
@@ -177,33 +86,14 @@ export function CheckoutView({
 
             {addresses.length > 0 && (
               <div className="grid gap-3 sm:grid-cols-2">
-                {addresses.map((address) => {
-                  const selected = address.id === selectedAddressId;
-                  return (
-                    <button
-                      key={address.id}
-                      type="button"
-                      onClick={() => setSelectedAddressId(address.id)}
-                      className={`rounded-lg border p-4 text-left text-sm transition-colors ${
-                        selected
-                          ? "border-primary bg-primary/5 ring-1 ring-primary"
-                          : "border-border hover:bg-muted/40"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold">{address.name}</span>
-                        {address.is_default && <Badge>Default</Badge>}
-                      </div>
-                      <p className="mt-1 text-muted-foreground">
-                        {address.street}
-                      </p>
-                      <p className="text-muted-foreground">
-                        {address.city}, {address.state} {address.postal_code}
-                      </p>
-                      <p className="text-muted-foreground">{address.country}</p>
-                    </button>
-                  );
-                })}
+                {addresses.map((address) => (
+                  <AddressCard
+                    key={address.id}
+                    address={address}
+                    selected={address.id === selectedAddressId}
+                    onSelect={setSelectedAddressId}
+                  />
+                ))}
               </div>
             )}
 

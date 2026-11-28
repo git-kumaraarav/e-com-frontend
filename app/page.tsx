@@ -39,7 +39,7 @@ export default async function Home() {
   }
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-14">
       <Hero />
       <FeaturedProducts products={products} />
       <ProductHighlights products={products} newlyLaunched={newlyLaunched} />

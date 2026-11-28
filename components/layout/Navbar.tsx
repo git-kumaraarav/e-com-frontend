@@ -78,7 +78,7 @@ const Navbar = ({ className }: { className?: string }) => {
       </div>
 
       <nav className="flex items-center gap-1">
-        <ThemeChanger />
+        {!user && <ThemeChanger />}
         {logoutError && (
           <p className="text-sm text-destructive" role="alert">
             {logoutError}
@@ -92,7 +92,7 @@ const Navbar = ({ className }: { className?: string }) => {
                   <FontAwesomeIcon icon={faUser} className="mr-2 inline-block size-4" />
                   {user.name?.split(" ")[0] ?? user.email?.split("@")[0] ?? "Account"}
                 </NavigationMenuTrigger>
-                <NavigationMenuContent className="w-48 bg-card text-foreground ">
+                <NavigationMenuContent className="w-60 bg-card text-foreground">
                   <div className="grid gap-1">
                     <NavigationMenuLink
                       render={<Link href="/u/manage-account" />}
@@ -117,6 +117,16 @@ const Navbar = ({ className }: { className?: string }) => {
                       Wishlist
                     </NavigationMenuLink>
                     <NavigationMenuLink
+                      render={<Link href="/u/orders-and-returns" />}
+                      closeOnClick
+                    >
+                      <FontAwesomeIcon icon={faEnvelope} className="mr-2 inline-block size-4" aria-hidden="true" />
+                      Order History
+                    </NavigationMenuLink>
+                    <div className="my-1 border-t border-border pt-1">
+                      <ThemeChanger variant="segmented" />
+                    </div>
+                    <NavigationMenuLink
                       render={
                         <button
                           type="button"
@@ -129,13 +139,6 @@ const Navbar = ({ className }: { className?: string }) => {
                     >
                       <FontAwesomeIcon icon={faRightFromBracket} className="mr-2 inline-block size-4" aria-hidden="true" />
                       {isLoggingOut ? "Logging out..." : "Logout"}
-                    </NavigationMenuLink>
-                    <NavigationMenuLink
-                      render={<Link href="/u/orders-and-returns" />}
-                      closeOnClick
-                    >
-                      <FontAwesomeIcon icon={faEnvelope} className="mr-2 inline-block size-4" aria-hidden="true" />
-                      Order History
                     </NavigationMenuLink>
                   </div>
                 </NavigationMenuContent>

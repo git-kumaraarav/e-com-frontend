@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   forgotPasswordAction,
-  resendOtpAction,
   resetPasswordAction,
 } from "@/components/actions/auth";
+import { useOtpResend } from "@/components/auth/logic/useOtpResend";
 import type { OtpActionState } from "@/types/auth";
 
 const initialState: OtpActionState = { errors: {} };
@@ -22,11 +22,7 @@ export function useForgotPasswordForm() {
     initialState,
   );
   const [email, setEmail] = useState("");
-  const [resendFeedback, setResendFeedback] = useState<{
-    ok: boolean;
-    message: string;
-  } | null>(null);
-  const [resending, startResend] = useTransition();
+  const { resendFeedback, resending, resendOtp } = useOtpResend();
 
   const activeEmail = resetState.email || requestState.email || email;
   const otpSent = Boolean(requestState.sent || resetState.sent);
@@ -36,14 +32,6 @@ export function useForgotPasswordForm() {
       router.push("/login?reset=1");
     }
   }, [resetState.reset, router]);
-
-  const handleResend = () => {
-    setResendFeedback(null);
-    startResend(async () => {
-      const result = await resendOtpAction(activeEmail);
-      setResendFeedback(result);
-    });
-  };
 
   return {
     email,
@@ -58,6 +46,6 @@ export function useForgotPasswordForm() {
     resetPending,
     resendFeedback,
     resending,
-    handleResend,
+    handleResend: () => resendOtp(activeEmail),
   };
 }

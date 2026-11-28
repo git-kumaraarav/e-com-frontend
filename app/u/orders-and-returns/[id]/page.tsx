@@ -3,13 +3,10 @@ import { connection } from "next/server";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { OrderLineItems } from "@/components/order/ui/OrderLineItems";
 import { PayOrderButton } from "@/components/order/ui/PayOrderButton";
 import { getOrderHistory } from "@/lib/api";
-import {
-  calculateOrderTotal,
-  formatOrderDate,
-  formatShippingAddress,
-} from "@/lib/order-utils";
+import { formatOrderDate, formatShippingAddress } from "@/lib/order-utils";
 import type { Order } from "@/types/backend";
 
 export const instant = false;
@@ -45,7 +42,6 @@ export default async function OrderDetailPage({
     );
   }
 
-  const total = calculateOrderTotal(order.items);
   const shippingText = formatShippingAddress(order.shipping_address);
   const razorpayKey =
     order.razorpay_key ??
@@ -134,35 +130,7 @@ export default async function OrderDetailPage({
       <Card>
         <CardContent className="space-y-4 p-6">
           <CardTitle className="text-lg">Items</CardTitle>
-          {order.items.length > 0 ? (
-            <ul className="divide-y divide-border text-sm">
-              {order.items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-center justify-between gap-4 py-3"
-                >
-                  <div>
-                    <p className="font-medium">{item.product_name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Size: {item.product_size} &middot; Qty: {item.quantity}{" "}
-                      &middot; ₹{Number(item.unit_price).toFixed(2)} each
-                    </p>
-                  </div>
-                  <p className="font-semibold">
-                    ₹{Number(item.subtotal).toFixed(2)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No item details recorded.
-            </p>
-          )}
-          <div className="flex items-center justify-between border-t border-border pt-4">
-            <span className="font-medium">Total</span>
-            <span className="text-xl font-bold">₹{total.toFixed(2)}</span>
-          </div>
+          <OrderLineItems items={order.items} showUnitPrice />
         </CardContent>
       </Card>
     </section>

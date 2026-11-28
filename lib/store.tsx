@@ -220,6 +220,45 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCartItems([]);
   }, []);
 
+  const applyCartMutation = useCallback(
+    (
+      result: { items: BackendCartItem[]; isFullCart: boolean },
+      fallbackUpdate: (
+        items: CartState[],
+        mapped: CartState[],
+      ) => CartState[],
+    ) => {
+      const mapped = mapCartItems(result.items);
+      if (result.isFullCart) {
+        setCartItems(mapped);
+        return;
+      }
+      setCartItems((items) => fallbackUpdate(items, mapped));
+    },
+    [],
+  );
+
+  const removeFromCart = useCallback(
+    async (variantId: number) => {
+      if (!requireAuthentication()) return;
+
+      try {
+        const result = await deleteRemoteCartItem(variantId);
+        applyCartMutation(result, (items) =>
+          items.filter((entry) => entry.variantId !== variantId),
+        );
+        setCollectionError(null);
+      } catch (error) {
+        reportCollectionError(
+          "Unable to remove cart item:",
+          "Unable to update your cart.",
+          error,
+        );
+      }
+    },
+    [applyCartMutation, reportCollectionError, requireAuthentication],
+  );
+
   const value = useMemo<StoreContextValue>(
     () => ({
       cart,
@@ -254,10 +293,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           const nextQuantity = existing ? existing.quantity + 1 : 1;
           const result = await createRemoteCartItem(variantId, nextQuantity);
 
-          if (result.isFullCart) {
-            setCartItems(mapCartItems(result.items));
-          } else {
-            const matched = mapCartItems(result.items).find(
+          applyCartMutation(result, (items, mapped) => {
+            const matched = mapped.find(
               (entry) => entry.variantId === variantId,
             );
             const nextEntry =
@@ -270,14 +307,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                 result.items[0]?.id,
               );
 
-            setCartItems((items) =>
-              existing
-                ? items.map((item) =>
-                    item.variantId === variantId ? nextEntry : item,
-                  )
-                : [...items, nextEntry],
-            );
-          }
+            return existing
+              ? items.map((item) =>
+                  item.variantId === variantId ? nextEntry : item,
+                )
+              : [...items, nextEntry];
+          });
           setCollectionError(null);
         } catch (error) {
           reportCollectionError(
@@ -288,35 +323,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
       },
       updateQuantity: async (variantId, quantity) => {
+        if (quantity <= 0) {
+          await removeFromCart(variantId);
+          return;
+        }
         if (!requireAuthentication()) return;
 
         try {
-          if (quantity > 0) {
-            const result = await updateRemoteCartItem(variantId, quantity);
-            if (result.isFullCart) {
-              setCartItems(mapCartItems(result.items));
-            } else {
-              const matched = mapCartItems(result.items).find(
-                (entry) => entry.variantId === variantId,
-              );
-              setCartItems((items) =>
-                items.map((entry) =>
-                  entry.variantId === variantId
-                    ? (matched ?? { ...entry, quantity })
-                    : entry,
-                ),
-              );
-            }
-          } else {
-            const result = await deleteRemoteCartItem(variantId);
-            if (result.isFullCart) {
-              setCartItems(mapCartItems(result.items));
-            } else {
-              setCartItems((items) =>
-                items.filter((entry) => entry.variantId !== variantId),
-              );
-            }
-          }
+          const result = await updateRemoteCartItem(variantId, quantity);
+          applyCartMutation(result, (items, mapped) => {
+            const matched = mapped.find(
+              (entry) => entry.variantId === variantId,
+            );
+            return items.map((entry) =>
+              entry.variantId === variantId
+                ? (matched ?? { ...entry, quantity })
+                : entry,
+            );
+          });
           setCollectionError(null);
         } catch (error) {
           reportCollectionError(
@@ -326,27 +350,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           );
         }
       },
-      removeFromCart: async (variantId) => {
-        if (!requireAuthentication()) return;
-
-        try {
-          const result = await deleteRemoteCartItem(variantId);
-          if (result.isFullCart) {
-            setCartItems(mapCartItems(result.items));
-          } else {
-            setCartItems((items) =>
-              items.filter((entry) => entry.variantId !== variantId),
-            );
-          }
-          setCollectionError(null);
-        } catch (error) {
-          reportCollectionError(
-            "Unable to remove cart item:",
-            "Unable to update your cart.",
-            error,
-          );
-        }
-      },
+      removeFromCart,
       clearCart,
       toggleWishlist: async (product) => {
         if (!requireAuthentication()) return;
@@ -355,14 +359,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         try {
           if (existing?.backendId) {
             await deleteRemoteWishlistItem(existing.backendId);
+            setWishlistItems((items) =>
+              items.filter((item) => item.id !== product.id),
+            );
           } else {
             const remote = await createRemoteWishlistItem(product.id);
             setWishlistItems((items) => [
               ...items,
               { ...product, backendId: remote.id },
             ]);
-            setCollectionError(null);
-            return;
           }
           setCollectionError(null);
         } catch (error) {
@@ -371,13 +376,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             "Unable to update your wishlist.",
             error,
           );
-          return;
         }
-        setWishlistItems((items) =>
-          existing
-            ? items.filter((item) => item.id !== product.id)
-            : [...items, product],
-        );
       },
       isWishlisted: (productId) => wishlist.some((item) => item.id === productId),
       setUser,
@@ -388,10 +387,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       collectionError,
     }),
     [
+      applyCartMutation,
       cart,
       clearCart,
       clearUserData,
       collectionError,
+      removeFromCart,
       reportCollectionError,
       requireAuthentication,
       setCart,

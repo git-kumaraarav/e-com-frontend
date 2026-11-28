@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { AddressCard } from "@/components/account/ui/AddressCard";
 import { AddressForm } from "@/components/account/ui/AddressForm";
+import { mergeCreatedAddress } from "@/lib/address-utils";
 import type { Address } from "@/types/backend";
 
 export function AddressBook({
@@ -14,12 +15,7 @@ export function AddressBook({
   const [addresses, setAddresses] = useState<Address[]>(initialAddresses);
 
   const handleCreated = (created: Address) => {
-    setAddresses((prev) => {
-      const normalized = created.is_default
-        ? prev.map((item) => ({ ...item, is_default: false }))
-        : prev;
-      return [created, ...normalized.filter((item) => item.id !== created.id)];
-    });
+    setAddresses((prev) => mergeCreatedAddress(prev, created));
   };
 
   return (
@@ -40,20 +36,7 @@ export function AddressBook({
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {addresses.map((address) => (
-                <div
-                  key={address.id}
-                  className="rounded-lg border border-border bg-muted/30 p-4 text-sm"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold">{address.name}</p>
-                    {address.is_default && <Badge>Default</Badge>}
-                  </div>
-                  <p className="mt-1 text-muted-foreground">{address.street}</p>
-                  <p className="text-muted-foreground">
-                    {address.city}, {address.state} {address.postal_code}
-                  </p>
-                  <p className="text-muted-foreground">{address.country}</p>
-                </div>
+                <AddressCard key={address.id} address={address} />
               ))}
             </div>
           )}

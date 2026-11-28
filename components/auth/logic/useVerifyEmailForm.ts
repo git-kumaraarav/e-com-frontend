@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { resendOtpAction, verifyEmailAction } from "@/components/actions/auth";
+import { verifyEmailAction } from "@/components/actions/auth";
+import { useOtpResend } from "@/components/auth/logic/useOtpResend";
 import type { OtpActionState } from "@/types/auth";
 
 export function useVerifyEmailForm(initialEmail = "") {
@@ -13,25 +14,13 @@ export function useVerifyEmailForm(initialEmail = "") {
     initialState,
   );
   const [email, setEmail] = useState(initialEmail);
-  const [resendFeedback, setResendFeedback] = useState<{
-    ok: boolean;
-    message: string;
-  } | null>(null);
-  const [resending, startResend] = useTransition();
+  const { resendFeedback, resending, resendOtp } = useOtpResend();
 
   useEffect(() => {
     if (state.verified) {
       router.push("/login?verified=1");
     }
   }, [router, state.verified]);
-
-  const handleResend = () => {
-    setResendFeedback(null);
-    startResend(async () => {
-      const result = await resendOtpAction(email);
-      setResendFeedback(result);
-    });
-  };
 
   return {
     state,
@@ -41,6 +30,6 @@ export function useVerifyEmailForm(initialEmail = "") {
     setEmail,
     resendFeedback,
     resending,
-    handleResend,
+    handleResend: () => resendOtp(email),
   };
 }
