@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
+import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import GoogleSignInButton from "@/components/auth/ui/GoogleSignInButton";
@@ -19,6 +21,8 @@ function LoginForm() {
     rawCallbackUrl && rawCallbackUrl.startsWith("/") && !rawCallbackUrl.startsWith("//")
       ? rawCallbackUrl
       : "/";
+  const verified = searchParams.get("verified") === "1";
+  const reset = searchParams.get("reset") === "1";
 
   const { syncAuthenticatedState } = useStore();
   const [error, setError] = useState<string | null>(null);
@@ -44,8 +48,8 @@ function LoginForm() {
 
       await syncAuthenticatedState();
       router.push(callbackUrl);
-    } catch (error) {
-      console.error("Login failed:", error);
+    } catch (err) {
+      console.error("Login failed:", err);
       setError("Unable to sign in. Please try again.");
     } finally {
       setPending(false);
@@ -56,13 +60,21 @@ function LoginForm() {
     <div className="flex min-h-96 items-center justify-center">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg space-y-6 rounded-lg bg-card p-4"
+        className="w-full max-w-lg space-y-6 rounded-lg border bg-card p-6 shadow-sm"
       >
-        {error && <p className="text-center text-red-500">{error}</p>}
-        <div className="flex flex-col justify-center gap-2">
+        {verified && (
+          <Alert>Your email has been verified. Sign in to continue.</Alert>
+        )}
+        {reset && (
+          <Alert>Your password has been reset. Sign in with your new password.</Alert>
+        )}
+        {error && <Alert variant="destructive">{error}</Alert>}
+        <div className="flex flex-col justify-center gap-3">
           <GoogleSignInButton callbackUrl={callbackUrl} />
           <AuthDivider />
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email" className="text-sm font-medium">
+            Email
+          </label>
           <Input
             id="email"
             name="email"
@@ -72,7 +84,17 @@ function LoginForm() {
             className="bg-secondary"
             required
           />
-          <label htmlFor="password">Password</label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="password" className="text-sm font-medium">
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <Input
             id="password"
             name="password"
@@ -82,16 +104,28 @@ function LoginForm() {
             className="bg-secondary"
             required
           />
-          <Button type="submit" disabled={pending} className="w-full">
+          <Button type="submit" disabled={pending} className="mt-2 w-full">
             {pending ? (
               <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             ) : (
               <>
-                <FontAwesomeIcon icon={faRightToBracket} className="size-4" aria-hidden="true" />
+                <FontAwesomeIcon
+                  icon={faRightToBracket}
+                  className="size-4"
+                  aria-hidden="true"
+                />
                 Login
               </>
             )}
           </Button>
+          <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
+            <Link href="/verify-email" className="hover:text-primary hover:underline">
+              Verify pending email
+            </Link>
+            <Link href="/register" className="font-medium text-primary hover:underline">
+              Create an account
+            </Link>
+          </div>
         </div>
       </form>
     </div>

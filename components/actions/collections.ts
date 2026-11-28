@@ -1,15 +1,14 @@
 "use server";
 
 import {
-  addCartItem,
   addWishlistItem,
   getProduct,
   listCartItems,
   listProducts,
+  listSizeVariants,
   listWishlistItems,
-  removeCartItem,
   removeWishlistItem,
-  updateCartItem,
+  upsertCartItem,
 } from "@/lib/api";
 import { normalizeProduct } from "@/lib/product";
 import { UnauthorizedError } from "@/lib/errors";
@@ -20,7 +19,7 @@ import type {
   WishlistItem,
 } from "@/types/backend";
 
-export type ClientCartItem = Omit<CartItem, "product"> & { product: Product };
+export type ClientCartItem = CartItem;
 export type ClientWishlistItem = Omit<WishlistItem, "product"> & {
   product: Product;
 };
@@ -77,7 +76,7 @@ export async function loadCollections(): Promise<{
     ]);
     const products = new Map<number, Product>();
     const pendingProducts = new Map<number, Promise<Product>>();
-    const hasNumericProduct = [...cartItems, ...wishlistItems].some(
+    const hasNumericProduct = wishlistItems.some(
       (item) => typeof item.product === "number",
     );
     const productListPromise = hasNumericProduct
@@ -85,17 +84,7 @@ export async function loadCollections(): Promise<{
       : Promise.resolve([]);
 
     return {
-      cart: await Promise.all(
-        cartItems.map(async (item) => ({
-          ...item,
-          product: await resolveProduct(
-            item.product,
-            products,
-            pendingProducts,
-            productListPromise,
-          ),
-        })),
-      ),
+      cart: cartItems,
       wishlist: await Promise.all(
         wishlistItems.map(async (item) => ({
           ...item,
@@ -117,16 +106,43 @@ export async function loadCollections(): Promise<{
   }
 }
 
-export async function createRemoteCartItem(product: number, quantity = 1) {
-  return addCartItem(product, quantity);
+export async function resolveSizeVariantIdAction(
+  productId: number,
+  preferredSize?: string,
+): Promise<number | null> {
+  const variants = await listSizeVariants();
+  const productVariants = variants.filter(
+    (variant) => variant.product === productId && variant.id !== undefined,
+  );
+  if (!productVariants.length) return null;
+
+  if (preferredSize) {
+    const exact = productVariants.find(
+      (variant) => variant.size === preferredSize,
+    );
+    if (exact?.id !== undefined) return exact.id;
+  }
+
+  const inStock = productVariants.find((variant) => variant.stock > 0);
+  return (inStock ?? productVariants[0])?.id ?? null;
 }
 
-export async function updateRemoteCartItem(id: number, quantity: number) {
-  return updateCartItem(id, quantity);
+export async function createRemoteCartItem(
+  sizeVariantId: number,
+  quantity = 1,
+) {
+  return upsertCartItem(sizeVariantId, quantity);
 }
 
-export async function deleteRemoteCartItem(id: number) {
-  return removeCartItem(id);
+export async function updateRemoteCartItem(
+  sizeVariantId: number,
+  quantity: number,
+) {
+  return upsertCartItem(sizeVariantId, quantity);
+}
+
+export async function deleteRemoteCartItem(sizeVariantId: number) {
+  return upsertCartItem(sizeVariantId, 0);
 }
 
 export async function createRemoteWishlistItem(product: number) {

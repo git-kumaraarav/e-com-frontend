@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import Image from "next/image";
-import { Product } from "@/types/backend";
-import ProductActions from "@/components/product/ProductActions";
-import { ProductSizeSelector } from "@/components/product/ProductSizeSelector";
-import { Badge } from "@/components/ui/badge";
-import { getProduct } from "@/lib/api";
 import { connection } from "next/server";
+import type { Product } from "@/types/backend";
+import { Badge } from "@/components/ui/badge";
+import { getProduct, listSizeVariants } from "@/lib/api";
+import { attachSizeVariantIds } from "@/lib/product";
+import { ProductDetailPurchase } from "@/components/product/ui/ProductDetailPurchase";
+import { RelatedVariants } from "@/components/product/ui/RelatedVariants";
 
 type ProductDetailsPageProps = {
   params: Promise<{
@@ -28,8 +29,20 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
   await connection();
   const { product: productSlug } = await params;
   let productDetails: Product | null = null;
+
   try {
     productDetails = await getProduct(productSlug);
+    const missingVariantId = (productDetails.size_variants ?? []).some(
+      (variant) => variant.id === undefined,
+    );
+    if (missingVariantId) {
+      try {
+        const sizeVariants = await listSizeVariants();
+        productDetails = attachSizeVariantIds(productDetails, sizeVariants);
+      } catch (variantError) {
+        console.error("Unable to resolve size variant IDs:", variantError);
+      }
+    }
   } catch (error) {
     console.error("Unable to load product details:", error);
   }
@@ -55,16 +68,14 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
             {productDetails.title}
           </h1>
         </div>
-        <div className="border-b pb-5">
-          <p className="text-3xl font-semibold text-primary">
-            ₹{productDetails.price.toFixed(2)}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Starting price
-          </p>
-        </div>
-        <ProductSizeSelector variants={productDetails.size_variants} />
-        <ProductActions product={productDetails} />
+
+        <ProductDetailPurchase product={productDetails} />
+
+        <RelatedVariants
+          variants={productDetails.related_variants}
+          category={productDetails.category}
+        />
+
         <div className="space-y-5 border-t pt-5">
           <section className="space-y-2">
             <h2 className="text-lg font-semibold">Description</h2>
@@ -78,7 +89,7 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
               <dl className="grid gap-3 sm:grid-cols-2">
                 {productDetails.attributes.map((attribute) => (
                   <div key={attribute.id} className="rounded-md bg-muted/50 p-3">
-                    <dt className="text-sm font-medium">{attribute.name}</dt>
+                    <dt className="text-sm font-semibold">{attribute.name}</dt>
                     <dd className="mt-1 text-muted-foreground">
                       {attribute.value}
                     </dd>

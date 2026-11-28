@@ -3,6 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useStore } from "@/lib/store";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,45 +19,66 @@ export default function CartView() {
     removeFromCart,
     collectionError,
   } = useStore();
-  if (!cart.length)
+
+  if (!cart.length) {
     return (
-      <Card className="py-20">
-        <CardContent className="text-center">
-          <h1 className="text-3xl font-bold">Your cart is empty</h1>
-          <p className="py-4 text-muted-foreground">
-            Add products to start your order.
-          </p>
-          <Link
-            href="/"
-            className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
-          >
-            Continue shopping
-          </Link>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        {collectionError && (
+          <Alert variant="destructive">{collectionError}</Alert>
+        )}
+        <Card className="py-20">
+          <CardContent className="text-center">
+            <h1 className="text-3xl font-bold">Your cart is empty</h1>
+            <p className="py-4 text-muted-foreground">
+              Add products to start your order.
+            </p>
+            <Link
+              href="/"
+              className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
+            >
+              Continue shopping
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
     );
+  }
+
   return (
     <div className="grid gap-8 lg:grid-cols-3">
       {collectionError && (
-        <p className="text-sm text-destructive lg:col-span-2" role="alert">
+        <Alert variant="destructive" className="lg:col-span-3">
           {collectionError}
-        </p>
+        </Alert>
       )}
       <div className="space-y-4 lg:col-span-2">
         {cart.map((item) => (
-          <Card key={item.id} className="flex flex-row p-4 shadow">
+          <Card
+            key={item.variantId}
+            className="flex flex-row items-center gap-4 p-4 shadow"
+          >
             <Image
               src={item.image}
-              alt=""
+              alt={item.title}
               width={96}
               height={96}
-              className="h-24 w-24 object-contain"
+              className="h-24 w-24 rounded-md bg-muted object-contain"
             />
-            <CardContent className="p-2">
-              <CardTitle className="text-base">
-                <Link href={`/${item.category}/${item.slug}`}>{item.title}</Link>
-              </CardTitle>
-              <p>₹{item.price.toFixed(2)}</p>
+            <CardContent className="flex-1 space-y-2 p-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <CardTitle className="text-base">
+                  <Link
+                    href={`/${item.category}/${item.slug}`}
+                    className="hover:underline"
+                  >
+                    {item.title}
+                  </Link>
+                </CardTitle>
+                <Badge>Size: {item.size}</Badge>
+              </div>
+              <p className="text-sm font-medium text-muted-foreground">
+                ₹{item.price.toFixed(2)} each
+              </p>
               <div className="flex items-center gap-2">
                 <Input
                   className="h-9 w-20"
@@ -63,17 +86,24 @@ export default function CartView() {
                   min="1"
                   value={item.quantity}
                   onChange={(e) =>
-                    updateQuantity(item.id, Number(e.target.value))
+                    updateQuantity(
+                      item.variantId,
+                      Math.max(1, Number(e.target.value) || 1),
+                    )
                   }
-                  aria-label={`Quantity for ${item.title}`}
+                  aria-label={`Quantity for ${item.title} (${item.size})`}
                 />
                 <Button
                   variant="ghost"
                   size="sm"
                   className="text-destructive"
-                  onClick={() => removeFromCart(item.id)}
+                  onClick={() => removeFromCart(item.variantId)}
                 >
-                  <FontAwesomeIcon icon={faTrash} className="size-4" aria-hidden="true" />
+                  <FontAwesomeIcon
+                    icon={faTrash}
+                    className="size-4"
+                    aria-hidden="true"
+                  />
                   Remove
                 </Button>
               </div>
@@ -81,8 +111,8 @@ export default function CartView() {
           </Card>
         ))}
       </div>
-      <Card className="h-fit px-1 py-10 shadow">
-        <CardContent>
+      <Card className="h-fit px-1 py-6 shadow">
+        <CardContent className="space-y-4">
           <CardTitle>Order summary</CardTitle>
           <div className="flex justify-between">
             <span>Total</span>
@@ -90,9 +120,13 @@ export default function CartView() {
           </div>
           <Link
             href="/checkout"
-            className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
+            className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
           >
-            <FontAwesomeIcon icon={faArrowRight} className="size-4" aria-hidden="true" />
+            <FontAwesomeIcon
+              icon={faArrowRight}
+              className="size-4"
+              aria-hidden="true"
+            />
             Checkout
           </Link>
         </CardContent>

@@ -90,8 +90,19 @@ export const authOptions: NextAuthOptions = {
   ],
   pages: { signIn: "/login" },
   callbacks: {
-    async jwt({ token, user, account }) {
-      if (account?.provider === "google" && account.id_token) {
+    async jwt({ token, user, account, trigger, session }) {
+      if (trigger === "update" && session?.user) {
+        token.user = {
+          email:
+            typeof session.user.email === "string"
+              ? session.user.email
+              : (token.user?.email ?? ""),
+          name:
+            typeof session.user.name === "string"
+              ? session.user.name
+              : token.user?.name,
+        };
+      } else if (account?.provider === "google" && account.id_token) {
         const backendResponseJson = await exchangeGoogleToken(account.id_token);
         if (!backendResponseJson.data)
           throw new Error(

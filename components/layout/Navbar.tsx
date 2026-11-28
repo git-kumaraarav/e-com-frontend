@@ -95,14 +95,14 @@ const Navbar = ({ className }: { className?: string }) => {
                 <NavigationMenuContent className="w-48 bg-card text-foreground ">
                   <div className="grid gap-1">
                     <NavigationMenuLink
-                      render={<Link href="/u" />}
+                      render={<Link href="/u/manage-account" />}
                       closeOnClick
                     >
                       <FontAwesomeIcon icon={faUser} className="mr-2 inline-block size-4" aria-hidden="true" />
                       Manage Account
                     </NavigationMenuLink>
                     <NavigationMenuLink
-                      render={<Link href="/u" />}
+                      render={<Link href="/u/manage-account" />}
                       closeOnClick
                     >
                       <FontAwesomeIcon icon={faGear} className="mr-2 inline-block size-4" aria-hidden="true" />
@@ -131,11 +131,11 @@ const Navbar = ({ className }: { className?: string }) => {
                       {isLoggingOut ? "Logging out..." : "Logout"}
                     </NavigationMenuLink>
                     <NavigationMenuLink
-                      render={<Link href="/u" />}
+                      render={<Link href="/u/orders-and-returns" />}
                       closeOnClick
                     >
                       <FontAwesomeIcon icon={faEnvelope} className="mr-2 inline-block size-4" aria-hidden="true" />
-                      Contact Us
+                      Order History
                     </NavigationMenuLink>
                   </div>
                 </NavigationMenuContent>

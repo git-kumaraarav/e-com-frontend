@@ -1,7 +1,7 @@
 "use client";
 
 import { useStore } from "@/lib/store";
-import { Product } from "@/types/backend";
+import type { Product, SizeVariant } from "@/types/backend";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -15,8 +15,13 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useRef, useState } from "react";
 
-export default function ProductActions({ product }: { product: Product }) {
-
+export default function ProductActions({
+  product,
+  selectedVariant,
+}: {
+  product: Product;
+  selectedVariant?: SizeVariant;
+}) {
   const { addToCart, updateQuantity, toggleWishlist, isWishlisted, cart } =
     useStore();
   const [isCartPending, setIsCartPending] = useState(false);
@@ -24,8 +29,14 @@ export default function ProductActions({ product }: { product: Product }) {
   const [cartFeedback, setCartFeedback] = useState(false);
   const [wishlistFeedback, setWishlistFeedback] = useState(false);
   const feedbackTimers = useRef<Set<number>>(new Set());
+
   const wishlisted = isWishlisted(product.id);
-  const cartItem = cart.find((item) => item.id === product.id);
+  const cartItem =
+    selectedVariant?.id !== undefined
+      ? cart.find((item) => item.variantId === selectedVariant.id)
+      : cart.find((item) => item.productId === product.id);
+
+  const outOfStock = selectedVariant ? selectedVariant.stock <= 0 : false;
 
   useEffect(() => {
     const timers = feedbackTimers.current;
@@ -44,9 +55,10 @@ export default function ProductActions({ product }: { product: Product }) {
   };
 
   const changeQuantity = async (quantity: number) => {
+    if (!cartItem) return;
     setIsCartPending(true);
     try {
-      await updateQuantity(product.id, quantity);
+      await updateQuantity(cartItem.variantId, quantity);
       setCartFeedback(true);
       clearFeedbackAfterDelay(setCartFeedback);
     } finally {
@@ -57,7 +69,7 @@ export default function ProductActions({ product }: { product: Product }) {
   const addProduct = async () => {
     setIsCartPending(true);
     try {
-      await addToCart(product);
+      await addToCart(product, selectedVariant);
       setCartFeedback(true);
       clearFeedbackAfterDelay(setCartFeedback);
     } finally {
@@ -93,7 +105,10 @@ export default function ProductActions({ product }: { product: Product }) {
             onClick={() => changeQuantity(cartItem.quantity - 1)}
           >
             {cartItem.quantity === 1 ? (
-              <FontAwesomeIcon icon={faTrash} className="size-4 text-destructive" />
+              <FontAwesomeIcon
+                icon={faTrash}
+                className="size-4 text-destructive"
+              />
             ) : (
               <FontAwesomeIcon icon={faMinus} className="size-4" />
             )}
@@ -131,7 +146,7 @@ export default function ProductActions({ product }: { product: Product }) {
       ) : (
         <Button
           className="flex-1"
-          disabled={isCartPending}
+          disabled={isCartPending || outOfStock}
           onClick={addProduct}
         >
           <FontAwesomeIcon
@@ -139,7 +154,7 @@ export default function ProductActions({ product }: { product: Product }) {
             className={`size-4 ${isCartPending ? "animate-bounce" : ""}`}
             aria-hidden="true"
           />
-          Add to cart
+          {outOfStock ? "Out of stock" : "Add to cart"}
         </Button>
       )}
       <Button

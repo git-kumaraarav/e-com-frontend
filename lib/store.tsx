@@ -1,7 +1,9 @@
 "use client";
+
 import type {
   CartItem as BackendCartItem,
   Product,
+  SizeVariant,
   WishlistItem as BackendWishlistItem,
 } from "@/types/backend";
 import {
@@ -10,14 +12,16 @@ import {
   deleteRemoteCartItem,
   deleteRemoteWishlistItem,
   loadCollections,
+  resolveSizeVariantIdAction,
   updateRemoteCartItem,
 } from "@/components/actions/collections";
-import { getSession } from "next-auth/react";
+import { getSession, SessionProvider } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { getAuthenticatedState } from "@/components/actions/authenticatedState";
 import {
+  buildCartStateFromProduct,
   clearPersistedUserData,
-  mapCartItem,
+  mapCartItems,
   mapWishlistItem,
   readStorage,
   STORAGE_KEYS,
@@ -27,8 +31,8 @@ import {
 } from "@/lib/store-utils";
 import React, {
   createContext,
-  useContext,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -41,11 +45,12 @@ type StoreContextValue = {
   user: User | null;
   cartCount: number;
   cartTotal: number;
-  addToCart: (product: Product) => Promise<void>;
-  updateQuantity: (id: number, quantity: number) => Promise<void>;
-  removeFromCart: (id: number) => Promise<void>;
+  addToCart: (product: Product, variant?: SizeVariant) => Promise<void>;
+  updateQuantity: (variantId: number, quantity: number) => Promise<void>;
+  removeFromCart: (variantId: number) => Promise<void>;
+  clearCart: () => void;
   toggleWishlist: (product: Product) => Promise<void>;
-  isWishlisted: (id: number) => boolean;
+  isWishlisted: (productId: number) => boolean;
   setUser: (user: User | null) => void;
   setCart: (items?: BackendCartItem[]) => void;
   setWishlist: (items?: BackendWishlistItem[]) => void;
@@ -78,13 +83,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const setCollections = useCallback(
     (remoteCart: BackendCartItem[], remoteWishlist: BackendWishlistItem[]) => {
-      setCartItems(remoteCart.map(mapCartItem));
+      setCartItems(mapCartItems(remoteCart));
       setWishlistItems(remoteWishlist.map(mapWishlistItem));
     },
     [],
   );
 
-  // 1. Set/Unset user data
   useEffect(() => {
     let cancelled = false;
 
@@ -95,7 +99,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (!session?.user?.email) {
           clearUserData();
         } else {
-          setCartItems(readStorage(STORAGE_KEYS.cart, []));
+          const cachedCart = readStorage<CartState[]>(STORAGE_KEYS.cart, []).filter(
+            (item) => typeof item?.variantId === "number" && item.quantity > 0,
+          );
+          setCartItems(cachedCart);
           setWishlistItems(readStorage(STORAGE_KEYS.wishlist, []));
           setUser({
             name: session.user.name ?? session.user.email,
@@ -117,7 +124,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [clearUserData]);
 
   const setCart = useCallback((items: BackendCartItem[] = []) => {
-    setCartItems(items.map(mapCartItem));
+    setCartItems(mapCartItems(items));
   }, []);
 
   const setWishlist = useCallback((items: BackendWishlistItem[] = []) => {
@@ -209,6 +216,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return false;
   }, [pathname, router, user]);
 
+  const clearCart = useCallback(() => {
+    setCartItems([]);
+  }, []);
+
   const value = useMemo<StoreContextValue>(
     () => ({
       cart,
@@ -219,24 +230,54 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         (sum, item) => sum + item.price * item.quantity,
         0,
       ),
-      addToCart: async (product) => {
+      addToCart: async (product, variant) => {
         if (!requireAuthentication()) return;
 
-        const existing = cart.find((item) => item.id === product.id);
+        const targetVariant =
+          variant ??
+          product.size_variants?.find((entry) => entry.stock > 0) ??
+          product.size_variants?.[0];
+
         try {
-          const quantity = existing ? existing.quantity + 1 : 1;
-          const remote = existing?.backendId
-            ? await updateRemoteCartItem(existing.backendId, quantity)
-            : await createRemoteCartItem(product.id, quantity);
-          setCartItems((items) =>
-            existing
-              ? items.map((item) =>
-                  item.id === product.id
-                    ? { ...item, quantity, backendId: remote.id }
-                    : item,
-                )
-              : [...items, { ...product, quantity: 1, backendId: remote.id }],
-          );
+          const variantId =
+            targetVariant?.id ??
+            (await resolveSizeVariantIdAction(product.id, targetVariant?.size));
+
+          if (!variantId) {
+            setCollectionError(
+              "No available size variant was found for this product.",
+            );
+            return;
+          }
+
+          const existing = cart.find((item) => item.variantId === variantId);
+          const nextQuantity = existing ? existing.quantity + 1 : 1;
+          const result = await createRemoteCartItem(variantId, nextQuantity);
+
+          if (result.isFullCart) {
+            setCartItems(mapCartItems(result.items));
+          } else {
+            const matched = mapCartItems(result.items).find(
+              (entry) => entry.variantId === variantId,
+            );
+            const nextEntry =
+              matched ??
+              buildCartStateFromProduct(
+                product,
+                variantId,
+                nextQuantity,
+                targetVariant,
+                result.items[0]?.id,
+              );
+
+            setCartItems((items) =>
+              existing
+                ? items.map((item) =>
+                    item.variantId === variantId ? nextEntry : item,
+                  )
+                : [...items, nextEntry],
+            );
+          }
           setCollectionError(null);
         } catch (error) {
           reportCollectionError(
@@ -246,60 +287,75 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           );
         }
       },
-      updateQuantity: async (id, quantity) => {
+      updateQuantity: async (variantId, quantity) => {
         if (!requireAuthentication()) return;
 
-        const item = cart.find((entry) => entry.id === id);
-        if (item?.backendId) {
-          try {
-            if (quantity > 0)
-              await updateRemoteCartItem(item.backendId, quantity);
-            else await deleteRemoteCartItem(item.backendId);
-            setCollectionError(null);
-          } catch (error) {
-            reportCollectionError(
-              "Unable to update cart item:",
-              "Unable to update your cart.",
-              error,
-            );
-            return;
+        try {
+          if (quantity > 0) {
+            const result = await updateRemoteCartItem(variantId, quantity);
+            if (result.isFullCart) {
+              setCartItems(mapCartItems(result.items));
+            } else {
+              const matched = mapCartItems(result.items).find(
+                (entry) => entry.variantId === variantId,
+              );
+              setCartItems((items) =>
+                items.map((entry) =>
+                  entry.variantId === variantId
+                    ? (matched ?? { ...entry, quantity })
+                    : entry,
+                ),
+              );
+            }
+          } else {
+            const result = await deleteRemoteCartItem(variantId);
+            if (result.isFullCart) {
+              setCartItems(mapCartItems(result.items));
+            } else {
+              setCartItems((items) =>
+                items.filter((entry) => entry.variantId !== variantId),
+              );
+            }
           }
+          setCollectionError(null);
+        } catch (error) {
+          reportCollectionError(
+            "Unable to update cart item:",
+            "Unable to update your cart.",
+            error,
+          );
         }
-        setCartItems((items) =>
-          quantity > 0
-            ? items.map((entry) =>
-                entry.id === id ? { ...entry, quantity } : entry,
-              )
-            : items.filter((entry) => entry.id !== id),
-        );
       },
-      removeFromCart: async (id) => {
+      removeFromCart: async (variantId) => {
         if (!requireAuthentication()) return;
 
-        const item = cart.find((entry) => entry.id === id);
-        if (item?.backendId) {
-          try {
-            await deleteRemoteCartItem(item.backendId);
-            setCollectionError(null);
-          } catch (error) {
-            reportCollectionError(
-              "Unable to remove cart item:",
-              "Unable to update your cart.",
-              error,
+        try {
+          const result = await deleteRemoteCartItem(variantId);
+          if (result.isFullCart) {
+            setCartItems(mapCartItems(result.items));
+          } else {
+            setCartItems((items) =>
+              items.filter((entry) => entry.variantId !== variantId),
             );
-            return;
           }
+          setCollectionError(null);
+        } catch (error) {
+          reportCollectionError(
+            "Unable to remove cart item:",
+            "Unable to update your cart.",
+            error,
+          );
         }
-        setCartItems((items) => items.filter((entry) => entry.id !== id));
       },
+      clearCart,
       toggleWishlist: async (product) => {
         if (!requireAuthentication()) return;
 
         const existing = wishlist.find((item) => item.id === product.id);
         try {
-          if (existing?.backendId)
+          if (existing?.backendId) {
             await deleteRemoteWishlistItem(existing.backendId);
-          else {
+          } else {
             const remote = await createRemoteWishlistItem(product.id);
             setWishlistItems((items) => [
               ...items,
@@ -323,7 +379,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             : [...items, product],
         );
       },
-      isWishlisted: (id) => wishlist.some((item) => item.id === id),
+      isWishlisted: (productId) => wishlist.some((item) => item.id === productId),
       setUser,
       setCart,
       setWishlist,
@@ -333,10 +389,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       cart,
+      clearCart,
+      clearUserData,
       collectionError,
       reportCollectionError,
       requireAuthentication,
-      clearUserData,
       setCart,
       setWishlist,
       syncAuthenticatedState,
@@ -346,7 +403,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+    <SessionProvider>
+      <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+    </SessionProvider>
   );
 }
 

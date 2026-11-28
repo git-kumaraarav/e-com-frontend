@@ -10,12 +10,33 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Project Guidelines
 
-## Architecture
+## Development workflow
+
+### Validation
+
+- Run `npm run lint` for lint validation.
+- Run `npm run build` for type-checking and production-build validation.
+- Use `npm run dev` for local development.
+
+### Next.js changes
+
+- Before changing Next.js behavior or conventions, read the relevant guide in `node_modules/next/dist/docs/`.
+- Do not remove or edit the generated `nextjs-agent-rules` block above; Next.js may regenerate it.
+
+## Application architecture
 
 - Use the Next.js App Router under `app/`; keep route-specific pages, layouts, and server actions close to their route.
 - Organize reusable components under `components/` by domain (`auth`, `cart`, `home`, `layout`, `product`, `shared`, `carousel`).
 - Keep presentation in each domain's `ui/` directory and client-side hooks/stateful behavior in its `logic/` directory. Keep reusable visual primitives in `components/ui/`.
 - Keep backend calls and server actions in `components/actions/`, shared server-only request handling in `components/utils/`, and application data helpers in `lib/`.
+
+## Code style and error handling
+
+- Use TypeScript and the `@/*` path alias for workspace imports.
+- Follow existing Tailwind utility-class and component patterns; reuse components from `components/ui/` before adding new primitives.
+- Preserve explicit error handling and user-facing error states. Log unexpected failures with useful context.
+- Product cart and wishlist controls should use the shared `useStore()` actions, require authentication through the store, and expose pending and success feedback while asynchronous updates are in flight.
+- Keep cart quantities at a minimum of one in product controls; use the shared quantity update action for increments, decrements, and removal.
 
 ## Authentication
 
@@ -24,236 +45,277 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Route backend requests through `components/utils/apiFetch.ts` so the current session access token and unauthorized handling remain consistent.
 - Protect authenticated routes through `proxy.ts` and keep callback URLs restricted to same-origin paths.
 
-## Code Style
+# API context
 
-- Use TypeScript and the `@/*` path alias for workspace imports.
-- Follow existing Tailwind utility-class and component patterns; reuse components from `components/ui/` before adding new primitives.
-- Preserve explicit error handling and user-facing error states. Log unexpected failures with useful context.
+The API uses the `/api/` prefix.
 
-## Build and Test
+## Response and pagination
 
-- Run `npm run lint` for lint validation.
-- Run `npm run build` for type-checking and production-build validation.
-- Use `npm run dev` for local development.
+Successful responses use the global `CoreRenderer` envelope:
 
-## Next.js Changes
+- `status`: `true` for 2xx responses and `false` otherwise
+- `status_code`: the HTTP status code
+- `timestamp`: the response `Date` header, or `null` when unavailable
+- `data`: the successful response payload
+- `error`: the error response payload
 
-- Before changing Next.js behavior or conventions, read the relevant guide in `node_modules/next/dist/docs/`.
-- Do not remove or edit the generated `nextjs-agent-rules` block above; Next.js may regenerate it.
+For validation and other errors, read details from `error`, not `data`.
+Endpoints that already return an `error` object may produce an object nested
+under the renderer's `error` property.
 
-## Backend Response Format 
-### With Pagination
-
-`{
-    "status": true,
-    "status_code": 200,
-    "timestamp": null,
-    "data": {
-        "next": "http://127.0.0.1:8000/api/products/?cursor=cD0yMDI2LTEwLTIzKzA4JTNBNTclM0EzOC4zNTk3MjklMkIwMCUzQTAw",
-        "previous": null,
-        "results": [
-        {
-            "id": 7,
-            "name": "Example Product",
-            "slug": "example-product-1793693654",
-            "description": "A product description",
-            "image": null,
-            "attributes": {
-            "color": "blue",
-            "size": "80x60x30",
-            "fit": "fit"
-            },
-            "is_active": true,
-            "created_at": "2026-11-03T08:14:14.948922Z",
-            "updated_at": "2026-11-03T11:31:43.137504Z",
-            "size_variants": [
-                {
-                "size": "28", 
-                "stock": "20"
-                "price": "300"
-                }, 
-                ...
-
-            ]
-        }
-        ...
-        ]
-    }
-}`
-### Without Pagination
-
-`
-{
-    "status": true,
-    "status_code": 200,
-    "timestamp": null,
-    "data": {
-        "id": 9,
-        "name": "Example Product",
-        "slug": "example-product-1794284532",
-        "description": "A product description",
-        "image": null,
-        "attributes": {
-            "color": "blue"
-        },
-        "is_active": true,
-        "created_at": "2026-11-10T04:22:12.776674Z",
-        "updated_at": "2026-11-10T04:22:12.776696Z",
-        "size_variants": [
-            {
-                "size": 28, 
-                "stock": 20,
-                "price": 300,
-            }, 
-            {
-                "size": 30, 
-                "stock": 20,
-                "price": 500,
-            }
-            ...
-        ]
-    }
-}
-`
-
-## API
-
-Pagination is implemented with `CursorPaginationExt`:
+Paginated responses use `CursorPaginationExt`:
 
 - Page size: **10**
 - Pagination style: **cursor-based**
-- Typical response fields: `next`, `previous`, `results`
+- Pagination fields are inside `data`: `next`, `previous`, and `results`
+- Follow the returned `next` and `previous` URLs; do not calculate page
+  numbers from the cursor
+
+### Paginated response
+
+```json
+{
+  "status": true,
+  "status_code": 200,
+  "timestamp": null,
+  "data": {
+    "next": "http://127.0.0.1:8000/api/products/?cursor=cD0yMDI2LTEwLTIzKzA4JTNBNTclM0EzOC4zNTk3MjklMkIwMCUzQTAw",
+    "previous": null,
+    "results": [
+      {
+        "id": 7,
+        "name": "Example Product",
+        "slug": "example-product-1793693654",
+        "related_variants": [
+          {
+            "id": 1,
+            "name": "related product name"
+            "slug" : "related-product-name"
+            "url": "http://127.0.0.1:8000/api/products/related-product-name/"
+          },
+        ],
+        "description": "A product description",
+        "image": null,
+        "attributes": {
+          "color": "blue",
+          "size": "80x60x30",
+          "fit": "fit"
+        },
+        "is_active": true,
+        "created_at": "2026-11-03T08:14:14.948922Z",
+        "updated_at": "2026-11-03T11:31:43.137504Z",
+        "size_variants": [
+          {
+            "id": 1,
+            "size": "28",
+            "stock": 20,
+            "price": "300.00"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Non-paginated response
+
+```json
+{
+  "status": true,
+  "status_code": 200,
+  "timestamp": null,
+  "data": {
+    "id": 9,
+    "name": "Example Product",
+    "slug": "example-product-1794284532",
+    "related_variants": [
+      {
+        "id": 1,
+        "name": "related product name"
+        "slug" : "related-product-name"
+        "url": "http://127.0.0.1:8000/api/products/related-product-name/"
+      },
+    ],
+    "description": "A product description",
+    "image": null,
+    "attributes": {
+      "color": "blue"
+    },
+    "is_active": true,
+    "created_at": "2026-11-10T04:22:12.776674Z",
+    "updated_at": "2026-11-10T04:22:12.776696Z",
+    "size_variants": [
+      {
+        "id": 1,
+        "size": "28",
+        "stock": 20,
+        "price": "300.00"
+      },
+      {
+        "id": 2,
+        "size": "30",
+        "stock": 20,
+        "price": "500.00"
+      }
+    ]
+  }
+}
+```
+
+### Endpoint pagination
+
+| Category                 | Endpoints                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| Actually paginated       | Products, order history, cart items, wishlist, Search, newly launched          |
+| No pagination configured | Banners, event banners, Instagram feed, size variants, addresses, checkout/payment, authentication, user profile, OAuth |
+
+## Authentication endpoints
+
+Authentication-protected routes require:
+
+```text
+Authorization: Bearer <access-token>
+```
+
+| Route                      | HTTP method    | Properties                                                                                                                         |
+| -------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/auth/register/`      | `POST`         | Request: `name`, `email`, `password`. Intended response asks the user to verify their email. `password` must be at least 8 characters. |
+| `/api/auth/verify-email/`  | `POST`         | JSON request: `email`, `otp`. Verifies a pending signup. |
+| `/api/auth/resend-otp/`   | `POST`         | JSON request: `email`. Resends an OTP for a pending signup or password-reset request; resend cooldown applies. |
+| `/api/auth/forgot-password/` | `POST`       | Public. JSON request: `email`. Sends a password-reset OTP to an existing account. |
+| `/api/auth/reset-password/` | `POST`         | Public. JSON request: `email`, `otp`, `new_password` (minimum 8 characters). |
+| `/api/auth/login/`         | `POST`         | Request: `email`, `password`. Response: `accessToken`, `refreshToken`, `expires_at`, and `user` (`id`, `email`, `name`).           |
+| `/api/auth/token/`         | `POST`         | Request: `email`, `password`. Response: SimpleJWT `access` and `refresh` tokens.                                                   |
+| `/api/auth/token/refresh/` | `POST`         | Request: `refreshToken`. Response: `accessToken`, `refreshToken`, `expires_at`; a new refresh token is issued.                    |
+| `/api/auth/me/`            | `GET`          | Response: `email`, `name`.                                                                                                         |
+| `/api/auth/me/`            | `PUT`, `PATCH` | Writable properties: `email`, `name`.                                                                                              |
+| `/api/auth/oauth/`         | `POST`         | Request: `token`, `provider` (`google`, `github`, or `facebook`). Google is currently the implemented provider.                    |
+
+Registration, verification, forgot-password, and reset-password requests are
+public endpoints. Use `/api/auth/resend-otp/` to resend either a signup or a
+password-reset OTP.
+
+## Catalog and content
 
 ### Products
 
-Defined in `ProductViewSet`.
+Base route: `/api/products/`
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/products/` | List products |
-| POST | `/api/products/` | Create product |
-| GET | `/api/products/{slug}/` | Retrieve product |
-| PUT | `/api/products/{slug}/` | Update product |
-| PATCH | `/api/products/{slug}/` | Partially update product |
-| DELETE | `/api/products/{slug}/` | Delete product |
+| HTTP method    | URL                     | Properties                                                                                                                                                                           |
+| -------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`          | `/api/products/`        | Lists active products for regular users.                                                                                                                                             |
+| `POST`         | `/api/products/`        | Admin only. Writable: `name`, `description`, `image`, `attributes`, `is_active`, and optional `related_variant_ids` (product IDs). A default `Free Size` variant is created when no size variant exists. `slug` is generated/read-only; `id`, `created_at`, `updated_at`, `related_variants`, and `size_variants` are read-only. |
+| `GET`          | `/api/products/<slug>/` | Reads one product by `slug`.                                                                                                                                                         |
+| `PUT`, `PATCH` | `/api/products/<slug>/` | Admin only. Updates the writable product properties above. `related_variant_ids` replaces the related-product set when supplied.                                                       |
+| `DELETE`       | `/api/products/<slug>/` | Admin only. Deletes a product.                                                                                                                                                       |
 
-### Orders
+Product response properties are `id`, `name`, `slug`, `description`, `image`,
+`related_variants`, `size_variants`, `attributes`, `is_active`, `created_at`,
+and `updated_at`. `related_variants` contains nested product summaries with
+`id`, `name`, `slug`, and a detail `url`. Each
+`size_variants` item contains `id`, `size`, `stock`, and decimal-string `price`.
+Size variants are also available at `/api/size-variants/` and
+`/api/size-variants/<id>/`. Reads are public; writes require an admin user.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/orders/` | List orders |
-| POST | `/api/orders/` | Create order |
-| GET | `/api/orders/{id}/` | Retrieve order |
-| PUT | `/api/orders/{id}/` | Update order |
-| PATCH | `/api/orders/{id}/` | Partially update order |
-| DELETE | `/api/orders/{id}/` | Delete order |
+### Banners
 
-### Cart items
-
-Defined in `CartViewSet`.
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/u/cart-items/` | List current user’s cart |
-| POST | `/api/u/cart-items/` | Add cart item |
-| GET | `/api/u/cart-items/{id}/` | Retrieve cart item |
-| PUT | `/api/u/cart-items/{id}/` | Update cart item |
-| PATCH | `/api/u/cart-items/{id}/` | Partially update cart item |
-| DELETE | `/api/u/cart-items/{id}/` | Delete cart item |
-
-### Wishlist
-
-Defined in `WishListViewset`.
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/u/wish-list/` | List current user’s wishlist |
-| POST | `/api/u/wish-list/` | Add wishlist item |
-| GET | `/api/u/wish-list/{id}/` | Retrieve wishlist item |
-| PUT | `/api/u/wish-list/{id}/` | Update wishlist item |
-| PATCH | `/api/u/wish-list/{id}/` | Partially update wishlist item |
-| DELETE | `/api/u/wish-list/{id}/` | Delete wishlist item |
+| HTTP method    | URL                                                 | Properties                                                                                                                             |
+| -------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`          | `/api/banners/` or `/api/banners/<id>/`             | Reads active carousel banners.                                                                                                         |
+| `POST`         | `/api/banners/`                                     | Admin only. Writable: `title`, `altText`, `imageUrl`, `url`, `is_active`, `starts_at`, `ends_at`. `id` and `created_at` are read-only. |
+| `PUT`, `PATCH` | `/api/banners/<id>/`                                | Admin only. Updates banner properties. `ends_at` must be after `starts_at`.                                                            |
+| `DELETE`       | `/api/banners/<id>/`                                | Admin only. Deletes a banner.                                                                                                          |
+| `GET`          | `/api/event-banners/` or `/api/event-banners/<id>/` | Reads active event-sale banners.                                                                                                       |
+| `POST`         | `/api/event-banners/`                               | Admin only. Writable: `title`, `imageUrl`, `url`, `altText`, `description`, `starts_at`, `ends_at`. `id` is read-only. `is_active` and `created_at` are not exposed by this serializer. |
+| `PUT`, `PATCH` | `/api/event-banners/<id>/`                          | Admin only. Updates the exposed event-sale banner properties.                                                                         |
+| `DELETE`       | `/api/event-banners/<id>/`                          | Admin only. Deletes an event-sale banner.                                                                                              |
 
 ### Instagram feed
 
-Defined in `InstagramFeedViewSet`.
+| HTTP method | URL                              | Properties                                                                    |
+| ----------- | -------------------------------- | ----------------------------------------------------------------------------- |
+| `GET`       | `/api/instagram-feed/`           | Publicly reads up to 9 posts, newest first.                                    |
+| `GET`       | `/api/instagram-feed/<id>/`      | Publicly reads one post.                                                      |
+| `POST`      | `/api/instagram-feed/sync/`      | Admin/staff only. Fetches Instagram media and upserts posts; returns `saved_count`. |
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/instagram-feed/` | List Instagram posts |
-| GET | `/api/instagram-feed/{id}/` | Retrieve Instagram post |
+Instagram post properties are `id`, `insta_id`, `caption`, `media_type`,
+`media_url`, `thumbnail_url`, `permalink`, and `timestamp`. Feed reads are
+public and read-only; manual synchronization requires an admin/staff bearer
+token.
 
+### Search and newly launched products
 
-### Search
+| HTTP method | URL                     | Query parameters / properties                                                             |
+| ----------- | ----------------------- | ----------------------------------------------------------------------------------------- |
+| `GET`       | `/api/search/?q=<term>` | Publicly searches active products by `name` or `description`. Returns product properties. |
+| `GET`       | `/api/newly-launched/`  | Publicly lists active products ordered by creation date. Returns product properties.      |
 
-Defined in `SearchViewSet`.
+## Checkout and payment
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/search/?q=<term>` | Search active products |
+| HTTP method | URL                       | Properties                                                                                                                    |
+| ----------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `POST`      | `/api/u/checkout/`        | Requires authentication; body `{"address": <address_id>}`. Creates the `Order` and Razorpay order, returning the `Order`.      |
+| `POST`      | `/api/u/checkout/verify/` | Requires authentication; body `{"order_id": "<order_uuid>", "razorpay_payment_id": "...", "razorpay_signature": "..."}`. Verifies the Razorpay signature against the order's `remote_order_id` and marks `is_paid=true`. |
 
-### Carousel banners
+## User-owned resources
 
-Defined in `CarouselBannerViewSet`.
+### Orders
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/banners/` | List banners |
-| POST | `/api/banners/` | Create banner |
-| GET | `/api/banners/{id}/` | Retrieve banner |
-| PUT | `/api/banners/{id}/` | Update banner |
-| PATCH | `/api/banners/{id}/` | Partially update banner |
-| DELETE | `/api/banners/{id}/` | Delete banner |
+| HTTP method | URL                         | Properties                                    |
+| ----------- | --------------------------- | --------------------------------------------- |
+| `GET`       | `/api/orders-history/`      | Reads the authenticated user's order history. |
+| `GET`       | `/api/orders-history/<id>/` | Reads one owned order (UUID `id`).            |
 
-### Event sale banners
+Order history is read-only; this project does not currently register an
+`/api/orders/` creation or management route. `Order` properties are `id`
+(UUID), `remote_order_id`, `remote_payment_id`, `remote_payment_signature`,
+`user`, `status`, `is_paid`, `shipping_address`, `items`, `created_at`, and
+`updated_at`. Each `items` entry contains `id`, `product_name`, `product_size`,
+`unit_price`, `quantity`, and `subtotal`.
 
-Defined in `EventSaleBannerViewSet`.
+### Cart items
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/event-banners/` | List event banners |
-| POST | `/api/event-banners/` | Create event banner |
-| GET | `/api/event-banners/{id}/` | Retrieve event banner |
-| PUT | `/api/event-banners/{id}/` | Update event banner |
-| PATCH | `/api/event-banners/{id}/` | Partially update event banner |
-| DELETE | `/api/event-banners/{id}/` | Delete event banner |
+Base route: `/api/u/cart-items/`
 
-### Newly launched products
+| HTTP method    | URL                       | Properties |
+| -------------- | ------------------------- | ---------- |
+| `GET`          | `/api/u/cart-items/`      | Reads the authenticated user's cart object and items. |
+| `POST`         | `/api/u/cart-items/`      | Add or upsert a variant with `add_item` (SizeVariant ID) and `quantity`. |
+| `PUT`, `PATCH` | `/api/u/cart-items/<id>/` | Set a variant quantity with `add_item` and `quantity`. |
+| `DELETE`       | `/api/u/cart-items/<id>/` | Deletes the user's cart object. |
 
-Defined in `NewlyLaunched`.
+Cart mutations use `SizeVariant` IDs, not Product IDs. Quantity `0` removes
+the variant from the cart. Cart item response details contain `id`,
+`item_details` (`id`, `product_id`, `name`, `slug`, `image`, `size`,
+`unit_price`, `quantity`). `user` is assigned from the access token and is not
+returned.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/newly-launched/` | List active products ordered by creation date |
+### Wish list
 
-## Authentication and profile APIs
+Base route: `/api/u/wish-list/`
 
-Defined in `users/views.py`.
+| HTTP method    | URL                      | Properties                                                                    |
+| -------------- | ------------------------ | ----------------------------------------------------------------------------- |
+| `GET`          | `/api/u/wish-list/`      | Reads the authenticated user's wish-list items.                               |
+| `POST`         | `/api/u/wish-list/`      | Creates an item with `product`. `user` and `added_at` are assigned/read-only. |
+| `GET`          | `/api/u/wish-list/<id>/` | Reads one owned wish-list item.                                               |
+| `PUT`, `PATCH` | `/api/u/wish-list/<id>/` | Updates the `product`.                                                        |
+| `DELETE`       | `/api/u/wish-list/<id>/` | Deletes an owned wish-list item.                                              |
 
-These are all non-paginated single-action endpoints:
+Wish-list response properties are `id`, `product`, and `added_at`. `user` is
+accepted internally from the access token and is not returned by the
+serializer.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register/` | Register a user |
-| POST | `/api/auth/login/` | Login and receive JWT tokens |
-| POST | `/api/auth/token/` | Obtain JWT token pair |
-| POST | `/api/auth/token/refresh/` | Refresh JWT tokens |
-| GET | `/api/auth/me/` | Retrieve current user profile |
-| PUT | `/api/auth/me/` | Update current user profile |
-| PATCH | `/api/auth/me/` | Partially update current user profile |
-| POST | `/api/auth/oauth/` | Google OAuth login |
+### Addresses
 
-## Other routes
+Base route: `/api/u/addresses/`
 
-| Method | Endpoint | Description |
-|---|---|---|
-| Any | `/admin/` | Django admin |
-| Any | `/media/<path>` | Development media serving when `DEBUG=True` |
+| HTTP method | URL                    | Properties |
+| ----------- | ---------------------- | ---------- |
+| `GET`       | `/api/u/addresses/`    | Lists the authenticated user's addresses. |
+| `POST`      | `/api/u/addresses/`    | Creates an address for the authenticated user. |
 
-### Summary
-
-| Category | Endpoints |
-|---|---|
-| Actually paginated | Products, orders, cart items, wishlist, Instagram feed |
-| Pagination configured but ineffective | Search, newly launched |
-| No pagination configured | Banners, event banners, authentication, user profile, OAuth |
+Address properties are `id`, `name`, `street`, `city`, `state`, `postal_code`,
+`country`, and `is_default`. `user` is assigned from the access token and is
+not returned.

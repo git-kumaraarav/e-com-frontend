@@ -1,30 +1,49 @@
+import { connection } from "next/server";
 import Hero from "@/components/home/Hero";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import ProductHighlights from "@/components/home/ProductHighlights";
 import CustomOrders from "@/components/home/CustomOrders";
-import { listProducts } from "@/lib/api";
-import type { Product } from "@/types/backend";
 import InstaEmbed from "@/components/home/InstaEmbeds";
-import { connection } from "next/server";
+import { listNewlyLaunchedPage, listProducts } from "@/lib/api";
+import type { Product } from "@/types/backend";
 
 export const instant = false;
 
 export default async function Home() {
   await connection();
   let products: Product[] = [];
+  let newlyLaunched: Product[] = [];
 
   try {
-    products = await listProducts();
+    const [productsResult, newlyLaunchedResult] = await Promise.allSettled([
+      listProducts(),
+      listNewlyLaunchedPage(),
+    ]);
+
+    if (productsResult.status === "fulfilled") {
+      products = productsResult.value;
+    } else {
+      console.error("Unable to load homepage products:", productsResult.reason);
+    }
+
+    if (newlyLaunchedResult.status === "fulfilled") {
+      newlyLaunched = newlyLaunchedResult.value.results;
+    } else {
+      console.error(
+        "Unable to load newly launched products:",
+        newlyLaunchedResult.reason,
+      );
+    }
   } catch (error) {
-    console.error("Unable to load homepage products:", error);
+    console.error("Unable to load homepage data:", error);
   }
 
   return (
     <div className="space-y-12">
-      <InstaEmbed />
       <Hero />
       <FeaturedProducts products={products} />
-      <ProductHighlights products={products} />
+      <ProductHighlights products={products} newlyLaunched={newlyLaunched} />
+      <InstaEmbed />
       <CustomOrders />
     </div>
   );
