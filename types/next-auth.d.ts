@@ -1,40 +1,34 @@
 // types/next-auth.d.ts
-import type { DefaultSession, DefaultUser } from "next-auth"
+import type { DefaultSession, DefaultUser } from "next-auth";
 
 declare module "next-auth" {
-  /**
-   * Extends the built-in User model.
-   */
   interface User extends DefaultUser {
     accessToken?: string;
     refreshToken?: string;
-    expiresAt?: number | string ;
+    expiresAt?: number | string;
   }
 
-  /**
-   * Extends the built-in Session model.
-   */
   interface Session {
     accessToken?: string;
+    error?: string;
     user: {
       id?: string;
       name?: string | null;
       email?: string | null;
-    } & DefaultSession["user"]
+    } & DefaultSession["user"];
   }
 }
 
 declare module "next-auth/jwt" {
-  /**
-   * Extends the built-in JWT model.
-   */
   interface JWT {
     accessToken?: string;
     refreshToken?: string;
+    expiresAt?: number | string;
     accessTokenExpires?: number;
+    error?: string;
     user?: {
       name?: string | null;
       email?: string | null;
-    }
+    };
   }
 }

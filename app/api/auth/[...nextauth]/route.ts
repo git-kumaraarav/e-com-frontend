@@ -34,11 +34,19 @@ function backendTokens(data: TokenResponse) {
   return { accessToken, refreshToken, expiresAt };
 }
 
+function toIsoExpiry(expiresAt: unknown): string | undefined {
+  if (typeof expiresAt !== "string" && typeof expiresAt !== "number") {
+    return undefined;
+  }
+  const parsed = new Date(expiresAt);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
+}
+
 async function refreshBackendToken(refreshToken: string) {
   const response = await fetch(endpoint("/api/auth/token/refresh/"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refreshToken: refreshToken }),
+    body: JSON.stringify({ refreshToken }),
     cache: "no-store",
   });
   if (!response.ok) throw new Error("The authentication session has expired.");
@@ -111,9 +119,8 @@ export const authOptions: NextAuthOptions = {
 
         token.accessToken = backendResponseJson.data.accessToken;
         token.refreshToken = backendResponseJson.data.refreshToken;
-        token.expiresAt = new Date(
-          backendResponseJson.data?.expires_at,
-        ).toISOString();
+        token.expiresAt = toIsoExpiry(backendResponseJson.data?.expires_at);
+        token.error = undefined;
         token.user = backendResponseJson.data.user
           ? {
               email: backendResponseJson.data.user.email,
@@ -123,7 +130,8 @@ export const authOptions: NextAuthOptions = {
       } else if (user && "accessToken" in user && "refreshToken" in user) {
         token.accessToken = user.accessToken;
         token.refreshToken = user.refreshToken;
-        token.expiresAt = user.expiresAt;
+        token.expiresAt = toIsoExpiry(user.expiresAt);
+        token.error = undefined;
         token.user = {
           email: user.email ?? "",
           name: user.name ?? undefined,
@@ -131,35 +139,51 @@ export const authOptions: NextAuthOptions = {
       }
 
       // Refresh the access token if it has expired
+      const expiresAtMs = token.expiresAt
+        ? new Date(token.expiresAt).getTime()
+        : NaN;
       if (
         token.accessToken &&
         token.refreshToken &&
-        token.expiresAt &&
-        Date.now() >= new Date(token.expiresAt as string).getTime()
+        Number.isFinite(expiresAtMs) &&
+        Date.now() >= expiresAtMs
       ) {
-        const tokens = await refreshBackendToken(token.refreshToken);
+        try {
+          const tokens = await refreshBackendToken(token.refreshToken);
 
-        if (!tokens.accessToken || !tokens.refreshToken) {
-          throw new Error("Failed to refresh backend tokens.");
+          token.accessToken = tokens.accessToken;
+          token.refreshToken = tokens.refreshToken;
+          token.expiresAt = toIsoExpiry(tokens.expiresAt);
+          token.error = undefined;
+        } catch (error) {
+          console.error(
+            "Unable to refresh backend token; clearing session:",
+            error,
+          );
+          delete token.accessToken;
+          delete token.refreshToken;
+          delete token.expiresAt;
+          delete token.user;
+          token.error = "RefreshTokenError";
         }
-
-        token.accessToken = tokens.accessToken;
-        token.refreshToken = tokens.refreshToken;
-        token.expiresAt = tokens.expiresAt;
       }
 
       return token;
     },
     async session({ session, token }) {
-      if (token.user) {
-        session.user = token.user;
-        session.accessToken = token.accessToken;
-        if (
-          typeof token.expiresAt === "number" ||
-          typeof token.expiresAt === "string"
-        ) {
-          session.expires = new Date(token.expiresAt).toISOString();
-        }
+      if (token.error || !token.user || !token.accessToken) {
+        session.accessToken = undefined;
+        session.error = token.error;
+        session.user = { name: null, email: null };
+        return session;
+      }
+
+      session.user = token.user;
+      session.accessToken = token.accessToken;
+      session.error = undefined;
+      const isoExpires = toIsoExpiry(token.expiresAt);
+      if (isoExpires) {
+        session.expires = isoExpires;
       }
       return session;
     },
