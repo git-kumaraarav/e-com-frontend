@@ -1,4 +1,9 @@
-import type { BackendUser, CartItem, WishlistItem } from "./backend";
+import type { components } from "./api.d";
+import type { CartItem, WishlistItem } from "./backend";
+
+export type LoginTokenResponse = components["schemas"]["LoginTokenResponse"];
+export type OAuthTokenResponse = components["schemas"]["OAuthTokenResponse"];
+export type TokenRefreshResponse = components["schemas"]["TokenRefreshResponse"];
 
 export type AuthFormErrors = {
   major?: string;
@@ -29,17 +34,4 @@ export type OtpActionState = {
   reset?: boolean;
   email?: string;
   message?: string;
-};
-
-export type TokenResponse = {
-  status?: boolean | string;
-  status_code?: number;
-  timestamp?: string | null;
-  error?: unknown;
-  data?: {
-    accessToken: string;
-    refreshToken: string;
-    expires_at: string;
-    user: BackendUser;
-  };
 };

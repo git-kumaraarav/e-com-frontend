@@ -56,10 +56,10 @@ return (
             </CarouselNext>
             {banners.map((item, index) => (
               <CarouselItem key={item.id} className="w-full">
-                <Link href={item.url}>
+                <Link href={item.url ?? "#"}>
                   <Image
                     src={item.imageUrl}
-                    alt={item.altText}
+                    alt={item.altText || item.title || "Banner"}
                     className="aspect-video w-full object-cover"
                     height={400}
                     width={800}

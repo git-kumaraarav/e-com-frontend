@@ -1,4 +1,9 @@
-import type { Product, ProductPayload, SizeVariant } from "@/types/backend";
+import type {
+  ApiProduct,
+  ApiSizeVariant,
+  Product,
+  SizeVariant,
+} from "@/types/backend";
 
 function normalizeAttributes(rawAttributes: unknown) {
   if (Array.isArray(rawAttributes)) {
@@ -35,42 +40,53 @@ function normalizeAttributes(rawAttributes: unknown) {
   return [];
 }
 
-export function normalizeSizeVariant(variant: {
-  id?: number;
-  size: string | number;
-  stock: string | number;
-  price: string | number;
-  product?: number;
-}): SizeVariant {
+export function normalizeSizeVariant(
+  variant: (ApiSizeVariant | SizeVariant) & { product?: number },
+): SizeVariant {
   return {
     ...(variant.id !== undefined ? { id: Number(variant.id) } : {}),
-    ...(variant.product !== undefined ? { product: Number(variant.product) } : {}),
-    size: String(variant.size),
-    stock: Number(variant.stock),
-    price: Number(variant.price),
+    ...(variant.product !== undefined
+      ? { product: Number(variant.product) }
+      : {}),
+    size: String(variant.size ?? "Free Size"),
+    stock: Number(variant.stock ?? 0),
+    price: Number(variant.price ?? 0),
   };
 }
 
-export function normalizeProduct(product: ProductPayload): Product {
+export function normalizeProduct(product: ApiProduct | Product): Product {
   const sizeVariants = (product.size_variants ?? []).map(normalizeSizeVariant);
   const variantPrices = sizeVariants
     .map((variant) => variant.price)
     .filter(Number.isFinite);
+  const images = product.images ?? [];
+  const fallbackImage =
+    images.find((entry) => Boolean(entry.image))?.image ??
+    ("image" in product && typeof product.image === "string"
+      ? product.image
+      : undefined) ??
+    "/images/hero1.jpg";
 
   return {
-    ...product,
-    title: product.name ?? product.title ?? "Product",
-    name: product.name ?? product.title ?? "Product",
-    slug: product.slug,
-    category: product.category ?? "products",
-    image: product.image || "/images/hero1.jpg",
+    id: product.id,
+    title: product.name || "Product",
+    name: product.name || "Product",
+    slug: product.slug ?? "",
+    category: "category" in product && product.category ? product.category : "products",
+    image: fallbackImage,
+    images,
     description: product.description ?? "",
     price: variantPrices.length
       ? Math.min(...variantPrices)
-      : Number(product.price ?? 0),
+      : "price" in product
+        ? Number(product.price ?? 0)
+        : 0,
     attributes: normalizeAttributes(product.attributes),
     size_variants: sizeVariants,
     related_variants: product.related_variants ?? [],
+    is_active: product.is_active,
+    created_at: product.created_at,
+    updated_at: product.updated_at,
   };
 }
 

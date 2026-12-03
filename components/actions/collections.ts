@@ -13,9 +13,9 @@ import {
 import { normalizeProduct } from "@/lib/product";
 import { UnauthorizedError } from "@/lib/errors";
 import type {
+  ApiProduct,
   CartItem,
   Product,
-  ProductPayload,
   WishlistItem,
 } from "@/types/backend";
 
@@ -25,7 +25,7 @@ export type ClientWishlistItem = Omit<WishlistItem, "product"> & {
 };
 
 async function resolveProduct(
-  product: number | Product | ProductPayload,
+  product: number | Product | ApiProduct,
   products: Map<number, Product>,
   pendingProducts: Map<number, Promise<Product>>,
   productListPromise: Promise<Product[]>,

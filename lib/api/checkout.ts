@@ -1,31 +1,30 @@
 import "server-only";
 
-import apiFetch, { unwrap } from "@/components/utils/apiFetch";
+import apiFetch from "@/components/utils/apiFetch";
 import { normalizeOrder } from "@/lib/order-utils";
+import type { components } from "@/types/api.d";
 import type {
-  BackendResponseFormat,
-  CheckoutPayload,
   CheckoutVerifyPayload,
   Order,
+  PaymentVerificationResponse,
 } from "@/types/backend";
 
 export async function initiateCheckout(addressId: number): Promise<Order> {
-  const payload: CheckoutPayload = { address: addressId };
-  const response = await apiFetch<Order | BackendResponseFormat<Order>>(
+  const response = await apiFetch<components["schemas"]["Checkout"]>(
     "/api/u/checkout/",
     {
       method: "POST",
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ address: addressId }),
       auth: "required",
     },
   );
-  return normalizeOrder(unwrap(response));
+  return normalizeOrder(response);
 }
 
 export async function verifyCheckoutPayment(
   payload: CheckoutVerifyPayload,
 ): Promise<Order> {
-  const response = await apiFetch<Order | BackendResponseFormat<Order>>(
+  const response = await apiFetch<PaymentVerificationResponse>(
     "/api/u/checkout/verify/",
     {
       method: "POST",
@@ -33,5 +32,5 @@ export async function verifyCheckoutPayment(
       auth: "required",
     },
   );
-  return normalizeOrder(unwrap(response));
+  return normalizeOrder(response.order);
 }

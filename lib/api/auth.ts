@@ -1,94 +1,72 @@
 import "server-only";
 
-import apiFetch, { unwrap } from "@/components/utils/apiFetch";
-import type { BackendResponseFormat, BackendUser } from "@/types/backend";
+import apiFetch from "@/components/utils/apiFetch";
+import type { components } from "@/types/api.d";
+import type { BackendUser } from "@/types/backend";
 
-export const registerUser = async (payload: {
+export const registerUser = (payload: {
   name: string;
   email: string;
   password: string;
 }) =>
-  unwrap(
-    await apiFetch<Record<string, unknown> | BackendResponseFormat<Record<string, unknown>>>(
-      "/api/auth/register/",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-        auth: "none",
-      },
-    ),
+  apiFetch<components["schemas"]["UserRegistration"]>("/api/auth/register/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    auth: "none",
+  });
+
+export const verifyEmailOtp = (payload: { email: string; otp: string }) =>
+  apiFetch<components["schemas"]["VerifyEmailResponse"]>(
+    "/api/auth/verify-email/",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+      auth: "none",
+    },
   );
 
-export const verifyEmailOtp = async (payload: { email: string; otp: string }) =>
-  unwrap(
-    await apiFetch<Record<string, unknown> | BackendResponseFormat<Record<string, unknown>>>(
-      "/api/auth/verify-email/",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-        auth: "none",
-      },
-    ),
+export const resendOtp = (payload: { email: string }) =>
+  apiFetch<components["schemas"]["ResendOTPResponse"]>(
+    "/api/auth/resend-otp/",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+      auth: "none",
+    },
   );
 
-export const resendOtp = async (payload: { email: string }) =>
-  unwrap(
-    await apiFetch<Record<string, unknown> | BackendResponseFormat<Record<string, unknown>>>(
-      "/api/auth/resend-otp/",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-        auth: "none",
-      },
-    ),
+export const forgotPassword = (payload: { email: string }) =>
+  apiFetch<components["schemas"]["ForgotPasswordResponse"]>(
+    "/api/auth/forgot-password/",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+      auth: "none",
+    },
   );
 
-export const forgotPassword = async (payload: { email: string }) =>
-  unwrap(
-    await apiFetch<Record<string, unknown> | BackendResponseFormat<Record<string, unknown>>>(
-      "/api/auth/forgot-password/",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-        auth: "none",
-      },
-    ),
-  );
-
-export const resetPassword = async (payload: {
+export const resetPassword = (payload: {
   email: string;
   otp: string;
   new_password: string;
 }) =>
-  unwrap(
-    await apiFetch<Record<string, unknown> | BackendResponseFormat<Record<string, unknown>>>(
-      "/api/auth/reset-password/",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-        auth: "none",
-      },
-    ),
+  apiFetch<components["schemas"]["ResetPasswordResponse"]>(
+    "/api/auth/reset-password/",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+      auth: "none",
+    },
   );
 
-export const getCurrentUser = async (): Promise<BackendUser> =>
-  unwrap(
-    await apiFetch<BackendUser | BackendResponseFormat<BackendUser>>(
-      "/api/auth/me/",
-      { auth: "required" },
-    ),
-  );
+export const getCurrentUser = (): Promise<BackendUser> =>
+  apiFetch<BackendUser>("/api/auth/me/", { auth: "required" });
 
-export const updateCurrentUser = async (
-  body: Partial<Pick<BackendUser, "name" | "email">>,
+export const updateCurrentUser = (
+  body: components["schemas"]["PatchedUserProfile"],
 ): Promise<BackendUser> =>
-  unwrap(
-    await apiFetch<BackendUser | BackendResponseFormat<BackendUser>>(
-      "/api/auth/me/",
-      {
-        method: "PATCH",
-        body: JSON.stringify(body),
-        auth: "required",
-      },
-    ),
-  );
+  apiFetch<BackendUser>("/api/auth/me/", {
+    method: "PATCH",
+    body: JSON.stringify(body),
+    auth: "required",
+  });

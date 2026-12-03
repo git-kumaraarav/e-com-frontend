@@ -37,6 +37,12 @@ export default function ProductActions({
       : cart.find((item) => item.productId === product.id);
 
   const outOfStock = selectedVariant ? selectedVariant.stock <= 0 : false;
+  const maxStock =
+    selectedVariant && selectedVariant.stock > 0
+      ? selectedVariant.stock
+      : undefined;
+  const atMaxStock =
+    maxStock !== undefined && cartItem !== undefined && cartItem.quantity >= maxStock;
 
   useEffect(() => {
     const timers = feedbackTimers.current;
@@ -56,9 +62,11 @@ export default function ProductActions({
 
   const changeQuantity = async (quantity: number) => {
     if (!cartItem) return;
+    const clampedQuantity =
+      maxStock !== undefined ? Math.min(maxStock, quantity) : quantity;
     setIsCartPending(true);
     try {
-      await updateQuantity(cartItem.variantId, quantity);
+      await updateQuantity(cartItem.variantId, clampedQuantity);
       setCartFeedback(true);
       clearFeedbackAfterDelay(setCartFeedback);
     } finally {
@@ -125,11 +133,15 @@ export default function ProductActions({
               className="h-8 w-14 border-0 text-center font-semibold focus-visible:ring-1"
               type="number"
               min="1"
+              max={maxStock}
               value={cartItem.quantity}
               disabled={isCartPending}
-              onChange={(event) =>
-                changeQuantity(Math.max(1, Number(event.target.value) || 1))
-              }
+              onChange={(event) => {
+                const nextQty = Math.max(1, Number(event.target.value) || 1);
+                changeQuantity(
+                  maxStock !== undefined ? Math.min(maxStock, nextQty) : nextQty,
+                );
+              }}
               aria-label={`Quantity for ${product.title}`}
             />
           </span>
@@ -137,7 +149,7 @@ export default function ProductActions({
             variant="ghost"
             size="icon"
             aria-label="Increase quantity"
-            disabled={isCartPending}
+            disabled={isCartPending || atMaxStock}
             onClick={() => changeQuantity(cartItem.quantity + 1)}
           >
             <FontAwesomeIcon icon={faPlus} className="size-4" />

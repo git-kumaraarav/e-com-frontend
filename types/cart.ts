@@ -1,4 +1,7 @@
-import type { Product, ProductPayload } from "./catalog";
+import type { components } from "./api.d";
+import type { ApiProduct, Product } from "./catalog";
+
+export type Cart = components["schemas"]["Cart"];
 
 export type CartItemDetails = {
   id: number; // SizeVariant ID
@@ -11,19 +14,12 @@ export type CartItemDetails = {
   quantity: number;
 };
 
-export type CartItem = {
-  id: number;
+export type CartItem = Omit<components["schemas"]["CartItem"], "item_details"> & {
   item_details: CartItemDetails;
 };
 
-export type CartObjectPayload = {
-  id: number;
-  item_details?: CartItemDetails | CartItemDetails[];
-  items?: Array<CartItem | CartObjectPayload | CartItemDetails>;
-};
+export type ApiWishList = components["schemas"]["WishList"];
 
-export type WishlistItem = {
-  id: number;
-  product: number | Product | ProductPayload;
-  added_at?: string;
+export type WishlistItem = Omit<ApiWishList, "product"> & {
+  product: number | Product | ApiProduct;
 };

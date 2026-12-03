@@ -1,4 +1,4 @@
-import type { Order, OrderLineItem } from "@/types/backend";
+import type { Order, OrderItem } from "@/types/backend";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -13,7 +13,7 @@ export function normalizeOrder(raw: unknown): Order {
     isRecord(raw) && isRecord(raw.order) ? raw.order : isRecord(raw) ? raw : {};
 
   const items = Array.isArray(source.items)
-    ? (source.items as OrderLineItem[])
+    ? (source.items as OrderItem[])
     : [];
 
   return {
@@ -73,15 +73,14 @@ export function normalizeOrder(raw: unknown): Order {
   };
 }
 
-export function calculateOrderTotal(items: OrderLineItem[] = []): number {
-  return items.reduce((sum, item) => {
-    const subtotal = Number(item.subtotal);
-    if (Number.isFinite(subtotal)) return sum + subtotal;
-    return sum + Number(item.unit_price ?? 0) * Number(item.quantity ?? 0);
-  }, 0);
+export function calculateOrderTotal(items: OrderItem[] = []): number {
+  return items.reduce(
+    (sum, item) => sum + Number(item.unit_price ?? 0) * Number(item.quantity ?? 0),
+    0,
+  );
 }
 
-export function calculateOrderTotalPaise(items: OrderLineItem[] = []): number {
+export function calculateOrderTotalPaise(items: OrderItem[] = []): number {
   return Math.round(calculateOrderTotal(items) * 100);
 }
 

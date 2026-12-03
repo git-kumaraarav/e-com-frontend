@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import { connection } from "next/server";
 import type { Product } from "@/types/backend";
 import { Badge } from "@/components/ui/badge";
 import { getProduct, listSizeVariants } from "@/lib/api";
 import { attachSizeVariantIds } from "@/lib/product";
 import { ProductDetailPurchase } from "@/components/product/ui/ProductDetailPurchase";
+import { ProductImageGallery } from "@/components/product/ui/ProductImageGallery";
 import { RelatedVariants } from "@/components/product/ui/RelatedVariants";
 
 type ProductDetailsPageProps = {
@@ -51,16 +51,13 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
 
   return (
     <article className="flex w-full max-w-6xl flex-col overflow-hidden rounded-xl border bg-card shadow-md md:flex-row">
-      <figure className="min-h-80 bg-muted p-8 md:min-h-112 md:w-1/2">
-        <Image
-          src={productDetails.image}
-          alt={productDetails.title}
-          width={560}
-          height={560}
-          className="h-full max-h-104 w-full object-contain"
-          priority
+      <div className="p-6 md:w-1/2 md:p-8">
+        <ProductImageGallery
+          title={productDetails.title}
+          primaryImage={productDetails.image}
+          images={productDetails.images}
         />
-      </figure>
+      </div>
       <div className="flex flex-col gap-6 p-6 md:w-1/2 md:p-10">
         <div className="space-y-2">
           <Badge>{productDetails.category}</Badge>

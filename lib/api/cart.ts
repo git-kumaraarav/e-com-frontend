@@ -1,17 +1,11 @@
 import "server-only";
 
-import apiFetch, {
-  resolveCursorUrl,
-  unwrap,
-} from "@/components/utils/apiFetch";
+import apiFetch, { resolveCursorUrl } from "@/components/utils/apiFetch";
 import { collectAllCursorPages } from "@/lib/pagination";
-import type {
-  BackendResponseFormat,
-  CartItem,
-  CartItemDetails,
-  CartObjectPayload,
-  CursorPage,
-} from "@/types/backend";
+import type { components } from "@/types/api.d";
+import type { Cart, CartItem, CartItemDetails, CursorPage } from "@/types/backend";
+
+type PaginatedCartList = components["schemas"]["PaginatedCartList"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -25,18 +19,7 @@ function isCartItemDetails(value: unknown): value is CartItemDetails {
   );
 }
 
-/**
- * Normalizes any cart or cart-item payload shape into flat CartItem entries.
- * Supports:
- * - `{ id, item_details: CartItemDetails }`
- * - `{ id, item_details: CartItemDetails[] }` (cart object with detail array)
- * - `{ id, items: [...] }` (cart object with nested items)
- * - `CartItemDetails` directly
- */
-export function normalizeCartRecords(
-  payload: unknown,
-  fallbackCartId = 0,
-): CartItem[] {
+function normalizeCartRecords(payload: unknown, fallbackCartId = 0): CartItem[] {
   if (Array.isArray(payload)) {
     return payload.flatMap((entry) =>
       normalizeCartRecords(entry, fallbackCartId),
@@ -78,7 +61,7 @@ export type CartMutationResult = {
   isFullCart: boolean;
 };
 
-function toMutationResult(raw: unknown): CartMutationResult {
+function toMutationResult(raw: Cart | unknown): CartMutationResult {
   const isFullCart =
     Array.isArray(raw) ||
     (isRecord(raw) &&
@@ -100,12 +83,11 @@ export async function listCartItemsPage(
   const target = cursorUrl
     ? resolveCursorUrl(cursorUrl, "/api/u/cart-items/")
     : "/api/u/cart-items/";
-  const response = await apiFetch<unknown>(target, {
+  const data = await apiFetch<PaginatedCartList | Cart>(target, {
     auth: "required",
   });
-  const data = unwrap<unknown>(response);
 
-  if (isRecord(data) && Array.isArray(data.results)) {
+  if ("results" in data && Array.isArray(data.results)) {
     return {
       next: typeof data.next === "string" ? data.next : null,
       previous: typeof data.previous === "string" ? data.previous : null,
@@ -133,41 +115,10 @@ export async function upsertCartItem(
   sizeVariantId: number,
   quantity = 1,
 ): Promise<CartMutationResult> {
-  const response = await apiFetch<
-    | CartItem
-    | CartObjectPayload
-    | BackendResponseFormat<CartItem | CartObjectPayload>
-  >("/api/u/cart-items/", {
+  const response = await apiFetch<Cart>("/api/u/cart-items/", {
     method: "POST",
     body: JSON.stringify({ add_item: sizeVariantId, quantity }),
     auth: "required",
   });
-  return toMutationResult(unwrap(response));
+  return toMutationResult(response);
 }
-
-export async function setCartItemQuantity(
-  cartId: string | number,
-  sizeVariantId: number,
-  quantity: number,
-): Promise<CartMutationResult> {
-  const response = await apiFetch<
-    | CartItem
-    | CartObjectPayload
-    | BackendResponseFormat<CartItem | CartObjectPayload>
-  >(`/api/u/cart-items/${cartId}/`, {
-    method: "PATCH",
-    body: JSON.stringify({ add_item: sizeVariantId, quantity }),
-    auth: "required",
-  });
-  return toMutationResult(unwrap(response));
-}
-
-/**
- * Deletes the authenticated user's cart object.
- * Use `upsertCartItem(sizeVariantId, 0)` to remove a single variant.
- */
-export const deleteCart = (cartId: string | number) =>
-  apiFetch<void>(`/api/u/cart-items/${cartId}/`, {
-    method: "DELETE",
-    auth: "required",
-  });

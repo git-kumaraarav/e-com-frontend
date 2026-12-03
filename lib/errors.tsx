@@ -65,51 +65,41 @@ function toStringArray(value: unknown): string[] {
 }
 
 /**
- * Normalizes backend error responses wrapped by CoreRenderer (`{ status: false, error: ... }`).
- * Handles nested `{ error: { ... } }` payloads as documented in AGENTS.md.
+ * Normalizes backend error responses matching `ApiError` (`{ detail, code, errors }`)
+ * as well as direct DRF validation objects or plain strings.
  */
 export function parseCoreError(
   payload: unknown,
   fallbackMessage = "Request failed.",
 ): { message: string; fieldErrors: FieldErrors; rawError: unknown } {
-  let target: unknown = payload;
-
-  if (isRecord(target) && "error" in target && target.error !== undefined) {
-    target = target.error;
+  if (typeof payload === "string" && payload.trim()) {
+    return { message: payload.trim(), fieldErrors: {}, rawError: payload };
   }
 
-  // Some endpoints return `{ error: ... }` inside CoreRenderer's `error` property.
-  if (
-    isRecord(target) &&
-    "error" in target &&
-    target.error !== undefined &&
-    Object.keys(target).length === 1
-  ) {
-    target = target.error;
-  }
-
-  if (typeof target === "string" && target.trim()) {
-    return { message: target.trim(), fieldErrors: {}, rawError: target };
-  }
-
-  if (Array.isArray(target)) {
-    const messages = toStringArray(target);
+  if (Array.isArray(payload)) {
+    const messages = toStringArray(payload);
     return {
       message: messages[0] ?? fallbackMessage,
       fieldErrors: {},
-      rawError: target,
+      rawError: payload,
     };
   }
 
-  if (isRecord(target)) {
+  if (isRecord(payload)) {
     const fieldErrors: FieldErrors = {};
-    let primaryMessage: string | undefined;
+    let primaryMessage =
+      typeof payload.detail === "string" && payload.detail.trim()
+        ? payload.detail.trim()
+        : undefined;
 
-    for (const [key, val] of Object.entries(target)) {
+    const errorsSource = isRecord(payload.errors) ? payload.errors : payload;
+
+    for (const [key, val] of Object.entries(errorsSource)) {
+      if (key === "detail" || key === "code") continue;
       const messages = toStringArray(val);
       if (!messages.length) continue;
 
-      if (key === "detail" || key === "message" || key === "non_field_errors" || key === "error") {
+      if (key === "message" || key === "non_field_errors" || key === "error") {
         primaryMessage ??= messages[0];
       } else {
         fieldErrors[key] = messages;
@@ -120,11 +110,11 @@ export function parseCoreError(
     return {
       message: primaryMessage ?? fallbackMessage,
       fieldErrors,
-      rawError: target,
+      rawError: payload,
     };
   }
 
-  return { message: fallbackMessage, fieldErrors: {}, rawError: target };
+  return { message: fallbackMessage, fieldErrors: {}, rawError: payload };
 }
 
 export function getUserErrorMessage(

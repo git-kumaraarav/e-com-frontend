@@ -1,7 +1,7 @@
 import type {
+  ApiProduct,
   CartItem as BackendCartItem,
   Product,
-  ProductPayload,
   SizeVariant,
   WishlistItem as BackendWishlistItem,
 } from "@/types/backend";
@@ -39,6 +39,7 @@ const FALLBACK_PRODUCT: Product = {
   description: "",
   category: "products",
   image: "/images/hero1.jpg",
+  images: [],
   attributes: [],
   size_variants: [],
 };
@@ -60,7 +61,7 @@ export function clearPersistedUserData() {
 }
 
 function productFromBackend(
-  product: number | Product | ProductPayload,
+  product: number | Product | ApiProduct,
 ): Product {
   return typeof product === "number"
     ? { ...FALLBACK_PRODUCT, id: product }

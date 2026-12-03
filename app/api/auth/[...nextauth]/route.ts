@@ -2,7 +2,11 @@ import NextAuth from "next-auth";
 import type { NextAuthOptions, User } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
-import type { TokenResponse } from "@/types/auth";
+import type {
+  LoginTokenResponse,
+  OAuthTokenResponse,
+  TokenRefreshResponse,
+} from "@/types/auth";
 
 const backendUrl =
   process.env.BACKEND_ROOT_URL ?? process.env.NEXT_PUBLIC_API_URL;
@@ -20,13 +24,11 @@ async function exchangeGoogleToken(idToken: string) {
     cache: "no-store",
   });
   if (!response.ok) throw new Error("Google authentication was rejected.");
-  return response.json() as Promise<TokenResponse>;
+  return (await response.json()) as OAuthTokenResponse;
 }
 
-function backendTokens(data: TokenResponse) {
-  const accessToken = data.data?.accessToken;
-  const refreshToken = data.data?.refreshToken;
-  const expiresAt = data.data?.expires_at;
+function backendTokens(data: TokenRefreshResponse) {
+  const { accessToken, refreshToken, expires_at: expiresAt } = data;
 
   if (!accessToken || !refreshToken) {
     throw new Error("The authentication response did not contain both tokens.");
@@ -35,11 +37,15 @@ function backendTokens(data: TokenResponse) {
 }
 
 function toIsoExpiry(expiresAt: unknown): string | undefined {
-  if (typeof expiresAt !== "string" && typeof expiresAt !== "number") {
-    return undefined;
+  if (typeof expiresAt === "number" && Number.isFinite(expiresAt)) {
+    const ms = expiresAt < 1e12 ? expiresAt * 1000 : expiresAt;
+    return new Date(ms).toISOString();
   }
-  const parsed = new Date(expiresAt);
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
+  if (typeof expiresAt === "string") {
+    const parsed = new Date(expiresAt);
+    return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
+  }
+  return undefined;
 }
 
 async function refreshBackendToken(refreshToken: string) {
@@ -50,7 +56,7 @@ async function refreshBackendToken(refreshToken: string) {
     cache: "no-store",
   });
   if (!response.ok) throw new Error("The authentication session has expired.");
-  return backendTokens((await response.json()) as TokenResponse);
+  return backendTokens((await response.json()) as TokenRefreshResponse);
 }
 
 export const authOptions: NextAuthOptions = {
@@ -75,19 +81,17 @@ export const authOptions: NextAuthOptions = {
           cache: "no-store",
         });
         if (!response.ok) return null;
-        const backendResponseJson = (await response.json()) as TokenResponse;
+        const authData = (await response.json()) as LoginTokenResponse;
 
-        if (!backendResponseJson.data) return null;
+        if (!authData.accessToken || !authData.user?.email) return null;
 
         return {
-          id: String(backendResponseJson.data?.user.email),
-          name: backendResponseJson.data?.user.name,
-          email: backendResponseJson.data?.user.email,
-          accessToken: backendResponseJson.data?.accessToken,
-          refreshToken: backendResponseJson.data?.refreshToken,
-          expiresAt: new Date(
-            backendResponseJson.data?.expires_at,
-          ).toISOString(),
+          id: String(authData.user.email),
+          name: authData.user.name,
+          email: authData.user.email,
+          accessToken: authData.accessToken,
+          refreshToken: authData.refreshToken,
+          expiresAt: toIsoExpiry(authData.expires_at),
         } satisfies User;
       },
     }),
@@ -111,20 +115,21 @@ export const authOptions: NextAuthOptions = {
               : token.user?.name,
         };
       } else if (account?.provider === "google" && account.id_token) {
-        const backendResponseJson = await exchangeGoogleToken(account.id_token);
-        if (!backendResponseJson.data)
+        const authData = await exchangeGoogleToken(account.id_token);
+        if (!authData.accessToken || !authData.refreshToken) {
           throw new Error(
             "Failed to exchange Google token for backend tokens.",
           );
+        }
 
-        token.accessToken = backendResponseJson.data.accessToken;
-        token.refreshToken = backendResponseJson.data.refreshToken;
-        token.expiresAt = toIsoExpiry(backendResponseJson.data?.expires_at);
+        token.accessToken = authData.accessToken;
+        token.refreshToken = authData.refreshToken;
+        token.expiresAt = toIsoExpiry(authData.expires_at);
         token.error = undefined;
-        token.user = backendResponseJson.data.user
+        token.user = authData.user
           ? {
-              email: backendResponseJson.data.user.email,
-              name: backendResponseJson.data.user.name,
+              email: authData.user.email,
+              name: authData.user.name,
             }
           : undefined;
       } else if (user && "accessToken" in user && "refreshToken" in user) {

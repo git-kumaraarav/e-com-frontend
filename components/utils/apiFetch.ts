@@ -8,7 +8,6 @@ import {
   parseCoreError,
   UnauthorizedError,
 } from "@/lib/errors";
-import type { BackendResponseFormat, CursorPage } from "@/types/backend";
 
 export const instant = false;
 
@@ -125,13 +124,7 @@ export default async function apiFetch<T>(
     throw new ForbiddenError(parsed.message);
   }
 
-  const envelopeFailed =
-    parsedBody &&
-    typeof parsedBody === "object" &&
-    "status" in parsedBody &&
-    (parsedBody as BackendResponseFormat).status === false;
-
-  if (!response.ok || envelopeFailed) {
+  if (!response.ok) {
     const fallback = `API request failed (${response.status}): ${response.statusText || "Error"}`;
     const parsed = parseCoreError(parsedBody, fallback);
     throw new ApiError(
@@ -143,22 +136,4 @@ export default async function apiFetch<T>(
   }
 
   return parsedBody as T;
-}
-
-export function unwrap<T>(response: T | BackendResponseFormat<T>): T {
-  if (
-    response &&
-    typeof response === "object" &&
-    "data" in response &&
-    (response as BackendResponseFormat<T>).data !== undefined
-  ) {
-    return (response as BackendResponseFormat<T>).data as T;
-  }
-  return response as T;
-}
-
-export function unwrapPage<T>(
-  response: CursorPage<T> | BackendResponseFormat<CursorPage<T>>,
-): CursorPage<T> {
-  return unwrap(response);
 }

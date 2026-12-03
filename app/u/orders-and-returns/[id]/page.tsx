@@ -149,7 +149,7 @@ export default async function OrderDetailPage({
                     </p>
                   </div>
                   <p className="font-semibold">
-                    ₹{Number(item.subtotal).toFixed(2)}
+                    ₹{(Number(item.unit_price) * Number(item.quantity)).toFixed(2)}
                   </p>
                 </li>
               ))}

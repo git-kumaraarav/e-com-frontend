@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 import { ProductListing } from "@/components/product/ProductListing";
 import { CursorPaginationControls } from "@/components/shared/ui/CursorPaginationControls";
-import { listProductsPage } from "@/lib/api";
+import { listNewlyLaunchedPage, listProductsPage } from "@/lib/api";
 import type { CursorPage, Product } from "@/types/backend";
 
 type ListingPageProps = {
@@ -22,22 +22,31 @@ const ListingPage = async ({ params, searchParams }: ListingPageProps) => {
   await connection();
   const { slug } = await params;
   const { cursor } = await searchParams;
+  const isNewlyLaunched = slug === "newly-launched";
   let page: CursorPage<Product> = { next: null, previous: null, results: [] };
   let loadError = false;
 
   try {
-    page = await listProductsPage(cursor);
+    page = isNewlyLaunched
+      ? await listNewlyLaunchedPage(cursor)
+      : await listProductsPage(cursor);
   } catch (error) {
     loadError = true;
     console.error("Unable to load products:", error);
   }
 
+  const heading = isNewlyLaunched
+    ? "Newly launched"
+    : slug === "all"
+      ? "Products"
+      : decodeURIComponent(slug);
+
   return (
     <div className="w-full space-y-6">
       <div className="space-y-2">
-        <Badge>Collection</Badge>
+        <Badge>{isNewlyLaunched ? "Just in" : "Collection"}</Badge>
         <h1 className="font-heading text-3xl font-semibold capitalize">
-          {slug === "all" ? "Products" : decodeURIComponent(slug)}
+          {heading}
         </h1>
       </div>
 

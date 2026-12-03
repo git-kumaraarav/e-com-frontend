@@ -1,4 +1,6 @@
 import { Badge } from "@/components/ui/badge";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { InstaVideo } from "@/components/home/InstaVideo";
 import { listInstagramFeed } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { InstagramPost } from "@/types/backend";
@@ -32,36 +34,70 @@ export default async function InstaEmbed({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post) => {
+        {posts.map((post, index) => {
+          const isVideo = post.media_type === "VIDEO";
+          const videoSrc = isVideo
+            ? post.saved_video || post.video || post.media_url
+            : null;
           const previewSrc = post.thumbnail_url || post.media_url;
+          if (!videoSrc && !previewSrc) return null;
+          const captionText = post.caption || post.description || "";
+
           return (
-            <a
-              key={post.id}
-              href={post.permalink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md"
-            >
-              <div className="relative aspect-square w-full overflow-hidden bg-muted">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={previewSrc}
-                  alt={post.caption || "Instagram post"}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  loading="lazy"
-                />
-                {post.media_type === "VIDEO" && (
-                  <span className="absolute right-2 top-2 rounded bg-black/70 px-2 py-0.5 text-xs font-medium text-white">
-                    Video
-                  </span>
+            <BlurFade key={post.id} delay={0.05 * index} inView>
+              <div className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
+                <div className="relative aspect-square w-full overflow-hidden bg-muted">
+                  {videoSrc ? (
+                    <InstaVideo
+                      src={videoSrc}
+                      poster={post.thumbnail_url || undefined}
+                      label={captionText || "Instagram video"}
+                    />
+                  ) : (
+                    <a
+                      href={post.permalink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block h-full w-full"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={previewSrc ?? ""}
+                        alt={captionText || "Instagram post"}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    </a>
+                  )}
+                  {isVideo && (
+                    <span className="pointer-events-none absolute right-2 top-2 rounded bg-black/70 px-2 py-0.5 text-xs font-medium text-white">
+                      Video
+                    </span>
+                  )}
+                </div>
+                {captionText ? (
+                  <a
+                    href={post.permalink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block p-3 text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    <p className="line-clamp-2">{captionText}</p>
+                  </a>
+                ) : (
+                  videoSrc && (
+                    <a
+                      href={post.permalink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block p-3 text-xs font-medium text-primary hover:underline"
+                    >
+                      View on Instagram
+                    </a>
+                  )
                 )}
               </div>
-              {post.caption && (
-                <p className="line-clamp-2 p-3 text-sm text-muted-foreground">
-                  {post.caption}
-                </p>
-              )}
-            </a>
+            </BlurFade>
           );
         })}
       </div>

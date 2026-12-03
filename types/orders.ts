@@ -1,24 +1,14 @@
-export type Address = {
-  id: number;
-  name: string;
-  street: string;
-  city: string;
-  state: string;
-  postal_code: string;
-  country: string;
-  is_default: boolean;
-};
+import type { components } from "./api.d";
 
+export type Address = components["schemas"]["Address"];
 export type CreateAddressPayload = Omit<Address, "id">;
 
-export type OrderLineItem = {
-  id: number;
-  product_name: string;
-  product_size: string;
-  unit_price: string | number;
-  quantity: number;
-  subtotal: string | number;
-};
+export type OrderItem = components["schemas"]["OrderItem"];
+export type OrderDetail = components["schemas"]["OrderDetail"];
+export type Checkout = components["schemas"]["Checkout"];
+export type CheckoutVerifyPayload = components["schemas"]["PaymentVerification"];
+export type PaymentVerificationResponse =
+  components["schemas"]["PaymentVerificationResponse"];
 
 export type Order = {
   id: string;
@@ -29,7 +19,7 @@ export type Order = {
   status: string;
   is_paid: boolean;
   shipping_address: string | Partial<Address>;
-  items: OrderLineItem[];
+  items: OrderItem[];
   amount?: number | string;
   total?: number | string;
   created_at: string;
@@ -39,15 +29,3 @@ export type Order = {
 };
 
 export type OrderHistoryItem = Order;
-
-export type CheckoutPayload = {
-  address: number;
-};
-
-export type CheckoutVerifyPayload = {
-  order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
-};
-
-export type CheckoutResponse = Order;

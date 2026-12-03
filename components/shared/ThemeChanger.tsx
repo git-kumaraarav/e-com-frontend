@@ -1,69 +1,120 @@
 "use client";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPalette } from "@fortawesome/free-solid-svg-icons";
-import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import {
+  faDesktop,
+  faMoon,
+  faSun,
+} from "@fortawesome/free-solid-svg-icons";
+import { useEffect, useState } from "react";
+import { Separator } from "@/components/ui/separator";
 
-const themes = [
-  { value: "default", label: "Default" },
-  { value: "dark", label: "Dark" },
-  { value: "synthwave", label: "Synthwave" },
-  { value: "midnight-luxe", label: "Midnight Luxe" },
-  { value: "mint-fresh", label: "Mint Fresh" },
-  { value: "sunset-bazaar", label: "Sunset Bazaar" },
-  { value: "paper-ink", label: "Paper & Ink" },
-  { value: "neon-street", label: "Neon Street" },
-  { value: "blush-boutique", label: "Blush Boutique" },
-  { value: "ocean-depot", label: "Ocean Depot" },
-  { value: "terra-home", label: "Terra Home" },
-  { value: "candy-pop", label: "Candy Pop" },
-] as const;
+export type ThemePreference = "light" | "dark" | "system";
 
-type ThemeValue = (typeof themes)[number]["value"];
-
-const defaultTheme = themes[0].value;
 const storageKey = "commerce-theme";
 
-export default function ThemeChanger() {
-  const currentThemeRef = useRef<ThemeValue>(defaultTheme);
-  const [currentTheme, setCurrentTheme] =
-    useState<ThemeValue>(defaultTheme);
+const themeOptions: Array<{
+  value: ThemePreference;
+  label: string;
+  icon: typeof faSun;
+}> = [
+  { value: "light", label: "Light", icon: faSun },
+  { value: "dark", label: "Dark", icon: faMoon },
+  { value: "system", label: "System", icon: faDesktop },
+];
 
+function applyResolvedTheme(preference: ThemePreference) {
+  const prefersDark =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const resolved =
+    preference === "system" ? (prefersDark ? "dark" : "light") : preference;
+
+  document.documentElement.setAttribute(
+    "data-theme",
+    resolved === "dark" ? "dark" : "default",
+  );
+  document.documentElement.classList.toggle("dark", resolved === "dark");
+}
+
+function readSavedTheme(): ThemePreference {
+  if (typeof window === "undefined") return "system";
+  const saved = localStorage.getItem(storageKey);
+  if (saved === "light" || saved === "dark" || saved === "system") {
+    return saved;
+  }
+  return "system";
+}
+
+/**
+ * Syncs the saved or system color scheme to the document root on mount and
+ * whenever the OS color scheme changes.
+ */
+export function ThemeSync() {
   useEffect(() => {
-    const savedTheme = localStorage.getItem(storageKey);
-    const nextTheme = themes.some((option) => option.value === savedTheme)
-      ? (savedTheme as ThemeValue)
-      : defaultTheme;
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => applyResolvedTheme(readSavedTheme());
+    sync();
 
-    currentThemeRef.current = nextTheme;
-    document.documentElement.setAttribute("data-theme", nextTheme);
+    mediaQuery.addEventListener("change", sync);
+    return () => mediaQuery.removeEventListener("change", sync);
   }, []);
 
-  function cycleTheme() {
-    const currentIndex = themes.findIndex(
-      (theme) => theme.value === currentThemeRef.current,
-    );
-    const nextTheme = themes[(currentIndex + 1) % themes.length].value;
+  return null;
+}
 
-    currentThemeRef.current = nextTheme;
-    setCurrentTheme(nextTheme);
-    localStorage.setItem(storageKey, nextTheme);
-    document.documentElement.setAttribute("data-theme", nextTheme);
-  }
+export default function ThemeChanger() {
+  const [preference, setPreference] = useState<ThemePreference>(readSavedTheme);
 
-  const activeTheme = themes.find((theme) => theme.value === currentTheme);
+  useEffect(() => {
+    applyResolvedTheme(preference);
+    if (preference !== "system") return;
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleChange = () => applyResolvedTheme("system");
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, [preference]);
+
+  const selectTheme = (next: ThemePreference) => {
+    setPreference(next);
+    localStorage.setItem(storageKey, next);
+    applyResolvedTheme(next);
+  };
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={cycleTheme}
-      title={`Theme: ${activeTheme?.label ?? "Default"}. Click to change`}
-      aria-label={`Theme: ${activeTheme?.label ?? "Default"}. Click to change`}
-      className = "hover:cursor-pointer"
-    >
-      <FontAwesomeIcon icon={faPalette} className="size-4" aria-hidden="true" />
-    </Button>
+    <div className="space-y-1.5 px-2 py-1.5">
+      <Separator className="mb-2" />
+      <p className="text-xs font-medium text-muted-foreground">Theme</p>
+      <div
+        className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1"
+        role="group"
+        aria-label="Color theme"
+      >
+        {themeOptions.map((option) => {
+          const active = preference === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => selectTheme(option.value)}
+              aria-pressed={active}
+              className={`inline-flex items-center justify-center gap-1 rounded px-2 py-1 text-xs font-medium transition-colors hover:cursor-pointer ${
+                active
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <FontAwesomeIcon
+                icon={option.icon}
+                className="size-3"
+                aria-hidden="true"
+              />
+              <span>{option.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

@@ -20,7 +20,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import SearchBox from "@/components/shared/SearchBox";
 import { useStore } from "@/lib/store";
-import ThemeChanger from "@/components/shared/ThemeChanger";
+import ThemeChanger, { ThemeSync } from "@/components/shared/ThemeChanger";
 import { signOut } from "next-auth/react";
 
 import {
@@ -78,7 +78,7 @@ const Navbar = ({ className }: { className?: string }) => {
       </div>
 
       <nav className="flex items-center gap-1">
-        <ThemeChanger />
+        <ThemeSync />
         {logoutError && (
           <p className="text-sm text-destructive" role="alert">
             {logoutError}
@@ -92,7 +92,7 @@ const Navbar = ({ className }: { className?: string }) => {
                   <FontAwesomeIcon icon={faUser} className="mr-2 inline-block size-4" />
                   {user.name?.split(" ")[0] ?? user.email?.split("@")[0] ?? "Account"}
                 </NavigationMenuTrigger>
-                <NavigationMenuContent className="w-48 bg-card text-foreground ">
+                <NavigationMenuContent className="w-56 bg-card text-foreground">
                   <div className="grid gap-1">
                     <NavigationMenuLink
                       render={<Link href="/u/manage-account" />}
@@ -137,6 +137,7 @@ const Navbar = ({ className }: { className?: string }) => {
                       <FontAwesomeIcon icon={faEnvelope} className="mr-2 inline-block size-4" aria-hidden="true" />
                       Order History
                     </NavigationMenuLink>
+                    <ThemeChanger />
                   </div>
                 </NavigationMenuContent>
               </NavigationMenuItem>

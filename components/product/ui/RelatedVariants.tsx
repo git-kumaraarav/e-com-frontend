@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ProductVariant } from "@/types/backend";
 
@@ -16,15 +17,27 @@ export function RelatedVariants({
         Related options
       </h2>
       <div className="flex flex-wrap gap-2">
-        {variants.map((variant) => (
-          <Link
-            key={variant.id}
-            href={`/${category}/${variant.slug}`}
-            className="inline-flex h-8 items-center rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-muted"
-          >
-            {variant.name}
-          </Link>
-        ))}
+        {variants.map((variant) => {
+          if (!variant.slug) return null;
+          return (
+            <Link
+              key={variant.id}
+              href={`/${category}/${variant.slug}`}
+              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-input bg-background px-2.5 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+            >
+              {variant.image && (
+                <Image
+                  src={variant.image}
+                  alt={variant.name}
+                  width={24}
+                  height={24}
+                  className="size-6 rounded object-cover"
+                />
+              )}
+              <span>{variant.name}</span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

@@ -1,24 +1,17 @@
 import "server-only";
 
-import apiFetch, {
-  resolveCursorUrl,
-  unwrap,
-  unwrapPage,
-} from "@/components/utils/apiFetch";
+import apiFetch, { resolveCursorUrl } from "@/components/utils/apiFetch";
 import { normalizeProduct } from "@/lib/product";
-import type {
-  CursorPage,
-  Product,
-  ProductListResponse,
-  ProductResponse,
-  ProductWritePayload,
-} from "@/types/backend";
+import type { components } from "@/types/api.d";
+import type { CursorPage, Product } from "@/types/backend";
 
-function normalizeProductPage(response: ProductListResponse): CursorPage<Product> {
-  const page = unwrapPage(response);
+type PaginatedProductList = components["schemas"]["PaginatedProductList"];
+type ApiProduct = components["schemas"]["Product"];
+
+function normalizeProductPage(page: PaginatedProductList): CursorPage<Product> {
   return {
-    next: page.next,
-    previous: page.previous,
+    next: page.next ?? null,
+    previous: page.previous ?? null,
     results: page.results.map(normalizeProduct),
   };
 }
@@ -29,7 +22,9 @@ export async function listProductsPage(
   const target = cursorUrl
     ? resolveCursorUrl(cursorUrl, "/api/products/")
     : "/api/products/";
-  const response = await apiFetch<ProductListResponse>(target, { auth: "none" });
+  const response = await apiFetch<PaginatedProductList>(target, {
+    auth: "none",
+  });
   return normalizeProductPage(response);
 }
 
@@ -38,11 +33,11 @@ export async function listProducts(): Promise<Product[]> {
 }
 
 export async function getProduct(slug: string): Promise<Product> {
-  const response = await apiFetch<ProductResponse>(
+  const response = await apiFetch<ApiProduct>(
     `/api/products/${encodeURIComponent(slug)}/`,
     { auth: "none" },
   );
-  return normalizeProduct(unwrap(response));
+  return normalizeProduct(response);
 }
 
 export async function searchProductsPage(
@@ -52,7 +47,9 @@ export async function searchProductsPage(
   const target = cursorUrl
     ? resolveCursorUrl(cursorUrl, "/api/search/")
     : `/api/search/?q=${encodeURIComponent(query)}`;
-  const response = await apiFetch<ProductListResponse>(target, { auth: "none" });
+  const response = await apiFetch<PaginatedProductList>(target, {
+    auth: "none",
+  });
   return normalizeProductPage(response);
 }
 
@@ -62,33 +59,8 @@ export async function listNewlyLaunchedPage(
   const target = cursorUrl
     ? resolveCursorUrl(cursorUrl, "/api/newly-launched/")
     : "/api/newly-launched/";
-  const response = await apiFetch<ProductListResponse>(target, { auth: "none" });
+  const response = await apiFetch<PaginatedProductList>(target, {
+    auth: "none",
+  });
   return normalizeProductPage(response);
 }
-
-export async function createProduct(body: ProductWritePayload): Promise<Product> {
-  const response = await apiFetch<ProductResponse>("/api/products/", {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
-  return normalizeProduct(unwrap(response));
-}
-
-export async function updateProduct(
-  slug: string,
-  body: Partial<ProductWritePayload>,
-): Promise<Product> {
-  const response = await apiFetch<ProductResponse>(
-    `/api/products/${encodeURIComponent(slug)}/`,
-    {
-      method: "PATCH",
-      body: JSON.stringify(body),
-    },
-  );
-  return normalizeProduct(unwrap(response));
-}
-
-export const deleteProduct = (slug: string) =>
-  apiFetch<void>(`/api/products/${encodeURIComponent(slug)}/`, {
-    method: "DELETE",
-  });
