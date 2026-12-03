@@ -42,8 +42,8 @@ export default async function Home() {
     <div className="space-y-12">
       <Hero />
       <FeaturedProducts products={products} />
-      <InstaEmbed />
-      <ProductHighlights products={products} newlyLaunched={newlyLaunched} />
+      <InstaEmbed trendingProducts={products} />
+      <ProductHighlights newlyLaunched={newlyLaunched} />
       <CustomOrders />
     </div>
   );

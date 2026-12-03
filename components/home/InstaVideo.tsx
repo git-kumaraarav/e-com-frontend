@@ -98,7 +98,7 @@ export function InstaVideo({ src, poster, label }: InstaVideoProps) {
         type="button"
         onClick={toggleMute}
         aria-label={isMuted ? "Unmute video" : "Mute video"}
-        className="absolute bottom-3 right-3 flex size-9 items-center justify-center rounded-full bg-black/65 text-white shadow-md backdrop-blur-sm transition-transform hover:scale-105 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className="absolute right-3 top-3 z-20 flex size-9 items-center justify-center rounded-full bg-black/65 text-white shadow-md backdrop-blur-sm transition-transform hover:scale-105 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
         <FontAwesomeIcon
           icon={isMuted ? faVolumeXmark : faVolumeHigh}

@@ -3382,6 +3382,18 @@
                     "timestamp": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "likes": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
+                    },
+                    "comments": {
+                        "type": "integer",
+                        "maximum": 9223372036854775807,
+                        "minimum": 0,
+                        "format": "int64"
                     }
                 },
                 "required": [

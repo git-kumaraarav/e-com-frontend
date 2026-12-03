@@ -631,6 +631,10 @@ export interface components {
             permalink: string;
             /** Format: date-time */
             timestamp: string;
+            /** Format: int64 */
+            likes?: number;
+            /** Format: int64 */
+            comments?: number;
         };
         LoginTokenResponse: {
             accessToken: string;
