@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         "scrollbar-none",
       )}
     >
-      <body className="">
+      <body className="relative overflow-x-clip">
         <StoreProvider>
           <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 sm:px-6 lg:px-8 ">
             <Navbar />

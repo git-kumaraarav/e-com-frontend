@@ -1,21 +1,21 @@
 {
     "company_name": "Mansion",
-    "motto": "Innovating the Future, Today.",
+    "motto": "Threading to dreams.",
     "logo_url": "/logo.png",
     "favicon_url": "/assets/images/favicon.ico",
     "contact": {
-        "address": "123 Tech Lane, Innovation Park, San Francisco, CA 94105",
-        "phone": "+1 (555) 123-4567",
-        "email": "contact@acmeinnovates.com",
-        "support_email": "support@acmeinnovates.com"
+        "address": "Adarsh Sports Complex, Sobh Bazar, Gaya, Bihar, India",
+        "phone": "+91 7634069202",
+        "email": "work.kumaraarav@gmail.com",
+        "support_email": "work.kumaraarav@gmail.com"
     },
     "social_media": {
         "facebook": "https://facebook.com/acmeinnovates",
         "twitter": "https://twitter.com/acmeinnovates",
         "linkedin": "https://linkedin.com/company/acmeinnovates",
-        "instagram": "https://instagram.com/acmeinnovates"
+        "instagram": "https://instagram.com/mansion.india"
     },
-    "about_us": "Acme Innovates is a leading technology company dedicated to building next-generation digital solutions for modern businesses. We specialize in creating seamless user experiences and robust architectures.",
+    "about_us": "Mansion India is a fashion and lifestyle brand that offers a wide range of trendy apparel, including printed t-shirts, hoodies, and accessories. Our mission is to provide high-quality, stylish clothing that allows individuals to express their unique personalities and stay ahead of fashion trends. We are committed to sustainability and ethical practices in our production processes, ensuring that our products are not only fashionable but also environmentally responsible.",
     "services": [
         {
             "id": "web_dev",
@@ -34,9 +34,9 @@
         }
     ],
     "business_hours": {
-        "monday_to_friday": "9:00 AM - 6:00 PM",
+        "monday_to_friday": "9:00 AM - 9:00 PM",
         "saturday": "10:00 AM - 4:00 PM",
-        "sunday": "Closed"
+        "sunday": "10:00 AM - 9.00 PM"
     },
     "branding_colors": {
         "primary": "#0056b3",
@@ -47,14 +47,28 @@
         "text_light": "#f8f9fa"
     },
     "seo_meta": {
-        "title": "Acme Innovates | Next-Gen Digital Solutions",
-        "description": "Acme Innovates provides cutting-edge web development, cloud hosting, and AI solutions to scale your business.",
+        "title": "Mansion - Threading to Dreams",
+        "description": "Mansion india is fashion and lifestyle brand that offers cool looking printed t-shirts, hoodies, and accessories. Explore our collection of trendy apparel and express your unique style.",
         "keywords": [
-            "web development",
-            "tech company",
-            "AI solutions",
-            "cloud hosting",
-            "digital agency"
+            "Mansion india",
+            "fashion",
+            "lifestyle",
+            "trendy apparel",
+            "printed t-shirts",
+            "cool tshirts",
+            "ecommerce",
+            "hoodies",
+            "accessories",
+            "online shopping",
+            "streetwear",
+            "urban fashion",
+            "casual wear",
+            "graphic tees",
+            "fashion brand",
+            "style",
+            "clothing",
+            "fashionable",
+            "modern fashion"
         ]
     }
 }

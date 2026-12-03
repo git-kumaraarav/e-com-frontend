@@ -146,7 +146,10 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       ref={carouselRef}
-      className="overflow-hidden"
+      className={cn(
+        "overflow-hidden",
+        orientation === "horizontal" && "overscroll-x-contain",
+      )}
       data-slot="carousel-content"
     >
       <div
@@ -181,6 +184,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 
 function CarouselPrevious({
   className,
+  children,
   ...props
 }: React.ComponentProps<"button">) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
@@ -191,7 +195,7 @@ function CarouselPrevious({
       className={cn(
         "absolute touch-manipulation",
         orientation === "horizontal"
-          ? "inset-y-0 -left-12 my-auto"
+          ? "top-1/2 -left-12 -translate-y-1/2"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       )}
@@ -200,14 +204,19 @@ function CarouselPrevious({
       type="button"
       {...props}
     >
-      <FontAwesomeIcon icon={faChevronLeft} />
-      <span className="sr-only">Previous slide</span>
+      {children ?? (
+        <>
+          <FontAwesomeIcon icon={faChevronLeft} />
+          <span className="sr-only">Previous slide</span>
+        </>
+      )}
     </button>
   )
 }
 
 function CarouselNext({
   className,
+  children,
   ...props
 }: React.ComponentProps<"button">) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()
@@ -218,7 +227,7 @@ function CarouselNext({
       className={cn(
         "absolute touch-manipulation",
         orientation === "horizontal"
-          ? "inset-y-0 -right-12 my-auto"
+          ? "top-1/2 -right-12 -translate-y-1/2"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       )}
@@ -227,8 +236,12 @@ function CarouselNext({
       {...props}
       type="button"
     >
-      <FontAwesomeIcon icon={faChevronRight} />
-      <span className="sr-only">Next slide</span>
+      {children ?? (
+        <>
+          <FontAwesomeIcon icon={faChevronRight} />
+          <span className="sr-only">Next slide</span>
+        </>
+      )}
     </button>
   )
 }

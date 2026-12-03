@@ -4,6 +4,7 @@ import FeaturedProducts from "@/components/home/FeaturedProducts";
 import ProductHighlights from "@/components/home/ProductHighlights";
 import CustomOrders from "@/components/home/CustomOrders";
 import InstaEmbed from "@/components/home/InstaEmbeds";
+import { TopPatternBackdrop } from "@/components/home/TopPatternBackdrop";
 import { listNewlyLaunchedPage, listProducts } from "@/lib/api";
 import type { Product } from "@/types/backend";
 
@@ -39,12 +40,15 @@ export default async function Home() {
   }
 
   return (
-    <div className="space-y-12">
-      <Hero />
-      <FeaturedProducts products={products} />
-      <InstaEmbed trendingProducts={products} />
-      <ProductHighlights newlyLaunched={newlyLaunched} />
-      <CustomOrders />
-    </div>
+    <>
+      <TopPatternBackdrop />
+      <div className="space-y-12">
+        <Hero />
+        <FeaturedProducts products={products} />
+        <InstaEmbed trendingProducts={products} />
+        <ProductHighlights newlyLaunched={newlyLaunched} />
+        <CustomOrders />
+      </div>
+    </>
   );
 }

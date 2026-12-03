@@ -5,6 +5,7 @@ import type { Banner } from "@/types/backend";
 import { listBanners } from "@/lib/api";
 import HeroCaroursel from "@/components/carousel/heroCarousel";
 import EventSale from "@/components/carousel/eventSale";
+import { Backlight } from "../ui/backlight";
 
 const Hero = async ({ className }: { className?: string }) => {
   let banners: Banner[] = [];
@@ -18,13 +19,20 @@ const Hero = async ({ className }: { className?: string }) => {
   }
 
   return (
-    <div className={cn("flex w-full flex-col gap-6", className)}>
+    <section
+      aria-label="Promotions"
+      className={cn("flex w-full flex-col gap-6", className)}
+    >
       {/* carousel */}
-      <HeroCaroursel banners={banners} />
+      {banners.length > 0 && (
+        <Backlight blur={24}>
+          <HeroCaroursel banners={banners} />
+        </Backlight>
+      )}
 
       {/* Exclusive Deals Images */}
       <EventSale />
-    </div>
+    </section>
   );
 };
 
