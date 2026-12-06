@@ -26,7 +26,7 @@ export function ProductCardDetails({ product }: { product: Product }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-2.5 pt-3.5">
+      <div className="flex flex-1 flex-col justify-between gap-layout pt-layout">
         <h3 className="line-clamp-2 font-heading text-base font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover/card:text-primary">
           {product.title}
         </h3>
@@ -61,7 +61,7 @@ interface ProductCardProps {
 export function ProductCard({ product, footer, className }: ProductCardProps) {
   const href = `/${product.category}/${product.slug}`;
   const cardSurfaceClass = cn(
-    "group/card flex h-full flex-col rounded-2xl border border-border/80 bg-card p-3.5 shadow-xs ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md dark:ring-white/5",
+    "group/card flex h-full flex-col rounded-2xl border border-border/80 bg-card p-card shadow-xs ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-md dark:ring-white/5",
     className,
   );
 
@@ -74,7 +74,7 @@ export function ProductCard({ product, footer, className }: ProductCardProps) {
         >
           <ProductCardDetails product={product} />
         </Link>
-        <footer className="mt-3.5 border-t border-border/60 pt-3.5">
+        <footer className="mt-layout border-t border-border/60 pt-layout">
           {footer}
         </footer>
       </article>

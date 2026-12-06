@@ -13,7 +13,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  default: "h-10 px-4 py-2",
+  default: "h-10 px-control py-2",
   sm: "h-9 rounded-md px-3",
   icon: "size-10",
 };

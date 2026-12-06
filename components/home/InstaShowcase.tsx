@@ -39,7 +39,7 @@ interface InstaShowcaseProps {
 
 function getBentoSpanClass(index: number, isVideo: boolean): string {
   if (isVideo) {
-    return "col-span-1 sm:col-span-1 md:row-span-2 min-h-[18rem]";
+    return "col-span-1 row-span-2 min-h-[18rem]";
   }
   if (index === 0) {
     return "col-span-1 sm:col-span-2 md:col-span-2";
@@ -112,7 +112,7 @@ export function InstaShowcase({
     >
       <motion.div
         style={prefersReducedMotion ? undefined : { clipPath }}
-        className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden border-y border-[#E1306C]/30 bg-card px-4 pt-20 pb-4 shadow-lg sm:px-8"
+        className="sticky top-0 flex h-dvh w-full flex-col justify-between overflow-hidden border-y border-[#E1306C]/30 bg-card px-card pt-20 pb-card shadow-lg"
       >
         {/* Decorative Instagram likes & comments background doodles */}
         <div
@@ -147,7 +147,7 @@ export function InstaShowcase({
 
         {/* Centered Instagram Header & Bento Showcase */}
         {posts.length > 0 && (
-          <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-3">
+          <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-layout">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E1306C] px-3 py-1 text-xs font-semibold text-white shadow-xs">
@@ -201,7 +201,7 @@ export function InstaShowcase({
               ref={bentoScrollRef}
               className="min-h-0 flex-1 overflow-y-auto pr-1 scrollbar-none"
             >
-              <BentoGrid className="auto-rows-[13rem] grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3">
+              <BentoGrid className="auto-rows-[13rem] grid-cols-1 gap-layout sm:grid-cols-2 md:grid-cols-3">
                 {posts.map((post, index) => {
                   const isVideo = post.media_type === "VIDEO";
                   const videoSrc = isVideo
@@ -310,7 +310,7 @@ export function InstaShowcase({
 
         {/* Merged Trending & Suggested Infinite Horizontal Marquee */}
         {trendingItems.length > 0 && (
-          <div className="relative z-10 mt-3 shrink-0 space-y-2 border-t border-border pt-3">
+          <div className="relative z-10 mt-layout shrink-0 space-y-2 border-t border-border pt-layout">
             <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F56040] px-2.5 py-0.5 text-xs font-semibold text-white shadow-xs">

@@ -18,7 +18,7 @@ export default async function SearchPage({
 
   if (!query && !cursor) {
     return (
-      <section className="space-y-4">
+      <section className="space-y-layout">
         <h1 className="text-3xl font-bold">Search products</h1>
         <Alert>Enter a keyword in the search bar to find products.</Alert>
       </section>
@@ -36,7 +36,7 @@ export default async function SearchPage({
   }
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-layout">
       <h1 className="text-3xl font-bold">
         Search results for &ldquo;{query}&rdquo;
       </h1>

@@ -15,7 +15,7 @@ export function ProfileForm({ initialUser }: { initialUser: BackendUser }) {
   return (
     <Card className="shadow-sm">
       <form action={formAction}>
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-layout p-card">
           <div>
             <CardTitle className="text-xl">Profile details</CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">

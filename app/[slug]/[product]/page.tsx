@@ -50,15 +50,15 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
   if (!productDetails) return <p>Product unavailable.</p>;
 
   return (
-    <article className="flex w-full max-w-6xl flex-col overflow-hidden rounded-xl border bg-card shadow-md md:flex-row">
-      <div className="p-6 md:w-1/2 md:p-8">
+    <article className="mx-auto flex w-full max-w-content flex-col overflow-hidden rounded-xl border bg-card shadow-md md:flex-row">
+      <div className="p-card md:w-1/2">
         <ProductImageGallery
           title={productDetails.title}
           primaryImage={productDetails.image}
           images={productDetails.images}
         />
       </div>
-      <div className="flex flex-col gap-6 p-6 md:w-1/2 md:p-10">
+      <div className="flex flex-col gap-section p-card md:w-1/2">
         <div className="space-y-2">
           <Badge>{productDetails.category}</Badge>
           <h1 className="text-3xl font-semibold md:text-4xl">
@@ -73,7 +73,7 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
           category={productDetails.category}
         />
 
-        <div className="space-y-5 border-t pt-5">
+        <div className="space-y-layout border-t pt-layout">
           <section className="space-y-2">
             <h2 className="text-lg font-semibold">Description</h2>
             <p className="leading-7 text-muted-foreground">
@@ -103,7 +103,7 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
 
 function ProductDetailsFallback() {
   return (
-    <div className="flex min-h-96 w-full items-center justify-center rounded-xl border bg-card p-8">
+    <div className="flex min-h-96 w-full items-center justify-center rounded-xl border bg-card p-card">
       <span
         className="size-8 animate-spin rounded-full border-2 border-primary border-t-transparent"
         aria-label="Loading product"

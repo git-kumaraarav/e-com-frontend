@@ -50,7 +50,7 @@ export default async function OrdersPage({
   }
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-layout">
       <div className="space-y-1">
         <h1 className="font-heading text-3xl font-semibold">
           Orders and returns
@@ -78,7 +78,7 @@ export default async function OrdersPage({
               className="block"
             >
               <Card className="transition-colors hover:bg-muted/40">
-                <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+                <CardContent className="flex flex-col justify-between gap-layout p-card sm:flex-row sm:items-center">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <CardTitle className="font-mono text-base">

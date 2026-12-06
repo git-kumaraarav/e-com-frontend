@@ -30,7 +30,7 @@ export default function WishlistView() {
           {collectionError}
         </p>
       )}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-layout sm:grid-cols-2 lg:grid-cols-3">
         {wishlist.map((product) => (
           <ProductCard
             key={product.id}

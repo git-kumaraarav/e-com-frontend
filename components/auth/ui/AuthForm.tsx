@@ -17,7 +17,7 @@ export default function AuthForm() {
   return (
     <Card className="w-full max-w-md shadow-lg">
       <form action={formAction}>
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-layout p-card">
           <CardTitle className="text-center text-2xl">Create an account</CardTitle>
           <GoogleSignInButton />
           <AuthDivider />

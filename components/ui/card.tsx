@@ -9,16 +9,16 @@ const Card = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
 Card.displayName = "Card";
 
 const CardHeader = ({ className, ...props }: React.ComponentProps<"div">) => (
-  <div className={cn("flex flex-col space-y-1.5 p-6", className)} {...props} />
+  <div className={cn("flex flex-col space-y-1.5 p-card", className)} {...props} />
 );
 const CardTitle = ({ className, ...props }: React.ComponentProps<"h3">) => (
   <h3 className={cn("text-lg font-semibold leading-none tracking-tight", className)} {...props} />
 );
 const CardContent = ({ className, ...props }: React.ComponentProps<"div">) => (
-  <div className={cn("p-6 pt-0", className)} {...props} />
+  <div className={cn("p-card pt-0", className)} {...props} />
 );
 const CardFooter = ({ className, ...props }: React.ComponentProps<"div">) => (
-  <div className={cn("flex items-center p-6 pt-0", className)} {...props} />
+  <div className={cn("flex items-center p-card pt-0", className)} {...props} />
 );
 
 export { Card, CardHeader, CardTitle, CardContent, CardFooter };

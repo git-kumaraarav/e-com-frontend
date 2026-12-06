@@ -23,9 +23,9 @@ export function AddressBook({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-layout">
       <Card className="shadow-sm">
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-layout p-card">
           <div>
             <CardTitle className="text-xl">Saved addresses</CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -61,7 +61,7 @@ export function AddressBook({
       </Card>
 
       <Card className="shadow-sm">
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-layout p-card">
           <CardTitle className="text-xl">Add a new address</CardTitle>
           <AddressForm onCreated={handleCreated} />
         </CardContent>

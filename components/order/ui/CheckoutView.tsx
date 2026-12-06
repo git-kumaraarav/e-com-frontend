@@ -48,7 +48,7 @@ export function CheckoutView({
 
     return (
       <Card className="mx-auto max-w-2xl shadow-sm">
-        <CardContent className="space-y-5 p-6">
+        <CardContent className="space-y-layout p-card">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 text-primary">
               <FontAwesomeIcon
@@ -150,10 +150,10 @@ export function CheckoutView({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-3">
-      <div className="space-y-6 lg:col-span-2">
+    <div className="grid gap-layout lg:grid-cols-3">
+      <div className="space-y-layout lg:col-span-2">
         <Card className="shadow-sm">
-          <CardContent className="space-y-5 p-6">
+          <CardContent className="space-y-layout p-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="text-2xl">Shipping address</CardTitle>
               <Button
@@ -222,7 +222,7 @@ export function CheckoutView({
         </Card>
 
         <Card className="shadow-sm">
-          <CardContent className="space-y-3 p-6">
+          <CardContent className="space-y-layout p-card">
             <CardTitle className="text-xl">Order items</CardTitle>
             <ul className="divide-y divide-border text-sm">
               {cart.map((item) => (
@@ -247,7 +247,7 @@ export function CheckoutView({
       </div>
 
       <Card className="h-fit shadow-sm">
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-layout p-card">
           <CardTitle>Order summary</CardTitle>
           <div className="flex items-center justify-between border-t border-border pt-3">
             <span className="text-muted-foreground">Total</span>

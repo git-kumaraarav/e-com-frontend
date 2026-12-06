@@ -60,7 +60,7 @@ function LoginForm() {
     <div className="flex min-h-96 items-center justify-center">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg space-y-6 rounded-lg border bg-card p-6 shadow-sm"
+        className="w-full max-w-lg space-y-layout rounded-lg border bg-card p-card shadow-sm"
       >
         {verified && (
           <Alert>Your email has been verified. Sign in to continue.</Alert>

@@ -13,7 +13,7 @@ export function ProductDetailPurchase({ product }: { product: Product }) {
   const displayPrice = selectedVariant?.price ?? product.price;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-layout">
       <div className="border-b pb-5">
         <p className="text-3xl font-semibold text-primary">
           ₹{displayPrice.toFixed(2)}

@@ -29,7 +29,7 @@ export default function ForgotPasswordForm() {
     <Card className="w-full max-w-md shadow-lg">
       {!otpSent ? (
         <form action={requestAction}>
-          <CardContent className="space-y-4 p-6">
+          <CardContent className="space-y-layout p-card">
             <CardTitle className="text-center text-2xl">Reset password</CardTitle>
             <p className="text-center text-sm text-muted-foreground">
               Enter your account email and we will send you a password reset OTP.
@@ -65,7 +65,7 @@ export default function ForgotPasswordForm() {
         </form>
       ) : (
         <form action={resetAction}>
-          <CardContent className="space-y-4 p-6">
+          <CardContent className="space-y-layout p-card">
             <CardTitle className="text-center text-2xl">Enter reset OTP</CardTitle>
             {requestState.message && <Alert>{requestState.message}</Alert>}
             <input type="hidden" name="email" value={activeEmail} />

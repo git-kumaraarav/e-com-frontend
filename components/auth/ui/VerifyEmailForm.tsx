@@ -27,7 +27,7 @@ export default function VerifyEmailForm({
   return (
     <Card className="w-full max-w-md shadow-lg">
       <form action={formAction}>
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-layout p-card">
           <CardTitle className="text-center text-2xl">Verify your email</CardTitle>
           <p className="text-center text-sm text-muted-foreground">
             Enter the verification OTP sent to your email address.

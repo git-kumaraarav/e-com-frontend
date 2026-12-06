@@ -23,8 +23,8 @@ export default function ProductHighlights({
 
   return (
     <BlurFade inView>
-      <section className="w-full space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section className="w-full space-y-layout">
+        <div className="flex flex-wrap items-end justify-between gap-layout">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white shadow-xs">
               <FontAwesomeIcon

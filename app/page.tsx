@@ -42,7 +42,7 @@ export default async function Home() {
   return (
     <>
       <TopPatternBackdrop />
-      <div className="space-y-12">
+      <div className="flex flex-col gap-section">
         <Hero />
         <FeaturedProducts products={products} />
         <InstaEmbed trendingProducts={products} />

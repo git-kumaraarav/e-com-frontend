@@ -45,7 +45,7 @@ export function ProductImageGallery({
   return (
     <figure className="space-y-3 lg:sticky lg:top-24 lg:self-start">
       <Card className="group relative overflow-hidden rounded-2xl border-border/80">
-        <div className="flex aspect-4/3 w-full items-center justify-center bg-muted/35 p-5 sm:aspect-square sm:p-8">
+        <div className="flex aspect-4/3 w-full items-center justify-center bg-muted/35 p-card sm:aspect-square">
           <Image
             src={activeImage}
             alt={title}

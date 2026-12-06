@@ -26,14 +26,14 @@ async function ManageAccountContent() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-section">
       <div>
         <h1 className="font-heading text-3xl font-semibold">Manage account</h1>
         <p className="mt-1 text-muted-foreground">
           Update your profile information and shipping addresses.
         </p>
       </div>
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid gap-section lg:grid-cols-3">
         <div className="lg:col-span-1">
           <ProfileForm initialUser={user} />
         </div>

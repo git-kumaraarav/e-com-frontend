@@ -45,13 +45,13 @@ export default function CartView() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-3">
+    <div className="grid gap-layout lg:grid-cols-3">
       {collectionError && (
         <Alert variant="destructive" className="lg:col-span-3">
           {collectionError}
         </Alert>
       )}
-      <div className="space-y-4 lg:col-span-2">
+      <div className="space-y-layout lg:col-span-2">
         {cart.map((item) => (
           <Card
             key={item.variantId}
@@ -111,7 +111,7 @@ export default function CartView() {
           </Card>
         ))}
       </div>
-      <Card className="h-fit px-1 py-6 shadow">
+      <Card className="h-fit shadow">
         <CardContent className="space-y-4">
           <CardTitle>Order summary</CardTitle>
           <div className="flex justify-between">

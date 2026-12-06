@@ -9,8 +9,8 @@ import { ProductListing } from "@/components/product/ProductListing";
 export default function FeaturedProducts({ products }: { products: Product[] }) {
   return (
     <BlurFade inView>
-      <section className="w-full space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section className="w-full space-y-layout">
+        <div className="flex flex-wrap items-end justify-between gap-layout">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-xs">
               <FontAwesomeIcon icon={faFire} className="size-3" aria-hidden="true" />

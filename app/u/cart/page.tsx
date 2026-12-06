@@ -5,7 +5,7 @@ import {cn} from '@/lib/utils';
 const CartPage = ({ className }: { className?: string }) => {
     
     return (
-        <div className={cn("flex flex-col gap-10 ", className)}>
+        <div className={cn("flex flex-col gap-section", className)}>
             <CartView></CartView>
             <div className="">
                 <h2 className={cn("text-2xl font-bold tracking-tight", className)}>

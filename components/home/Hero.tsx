@@ -21,7 +21,7 @@ const Hero = async ({ className }: { className?: string }) => {
   return (
     <section
       aria-label="Promotions"
-      className={cn("flex w-full flex-col gap-6", className)}
+      className={cn("flex w-full flex-col gap-section", className)}
     >
       {/* carousel */}
       {banners.length > 0 && (

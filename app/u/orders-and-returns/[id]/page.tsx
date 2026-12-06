@@ -54,8 +54,8 @@ export default async function OrderDetailPage({
     "";
 
   return (
-    <section className="mx-auto max-w-3xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="mx-auto max-w-3xl space-y-section">
+      <div className="flex flex-wrap items-center justify-between gap-layout">
         <div>
           <Link
             href="/u/orders-and-returns"
@@ -75,7 +75,7 @@ export default async function OrderDetailPage({
 
       {!order.is_paid && order.remote_order_id && (
         <Card>
-          <CardContent className="space-y-3 p-6">
+          <CardContent className="space-y-layout p-card">
             <CardTitle className="text-lg">Complete payment</CardTitle>
             <p className="text-sm text-muted-foreground">
               This order has not been paid yet. Complete your Razorpay payment to
@@ -87,7 +87,7 @@ export default async function OrderDetailPage({
       )}
 
       <Card>
-        <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
+        <CardContent className="grid gap-layout p-card sm:grid-cols-2">
           <div>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
               Placed on
@@ -132,7 +132,7 @@ export default async function OrderDetailPage({
       </Card>
 
       <Card>
-        <CardContent className="space-y-4 p-6">
+        <CardContent className="space-y-layout p-card">
           <CardTitle className="text-lg">Items</CardTitle>
           {order.items.length > 0 ? (
             <ul className="divide-y divide-border text-sm">

@@ -45,7 +45,7 @@ const EventSale = async () => {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/35 to-transparent"
           />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-4 sm:p-6">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-layout p-card">
             <div className="max-w-2xl">
               {featuredBanner.title && (
                 <p className="font-heading text-lg font-bold leading-tight text-white drop-shadow-sm sm:text-xl">

@@ -6,25 +6,25 @@ const Footer = ({ className }: { className?: string }) => {
   return (
     <footer
       className={cn(
-        "mt-12 grid w-full gap-8 border-t border-border py-10 md:grid-cols-2 lg:grid-cols-4",
+        "mt-section grid w-full gap-layout border-t border-border py-card md:grid-cols-2 lg:grid-cols-4",
         className,
       )}
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-layout">
         <h2 className="font-heading text-lg font-semibold">Our Story</h2>
         <p className="text-sm leading-6 text-muted-foreground">
           We are dedicated to providing quality products and a simple shopping experience.
         </p>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-layout">
         <h2 className="font-heading text-lg font-semibold">Contact Us</h2>
         <p className="text-sm text-muted-foreground">work.kumaraarav@gmail.com</p>
         <p className="text-sm text-muted-foreground">+1 (123) 456-7890</p>
         <p className="text-sm text-muted-foreground">123 Main St, Anytown, USA</p>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-layout">
         <h2 className="font-heading text-lg font-semibold">Follow Us</h2>
         <div className="flex gap-4">
           {["Facebook", "Twitter", "Instagram"].map((network) => (
@@ -39,9 +39,9 @@ const Footer = ({ className }: { className?: string }) => {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-layout">
         <h2 className="font-heading text-lg font-semibold">Newsletter</h2>
-        <form className="flex flex-col gap-2 sm:flex-row">
+        <form className="flex flex-col gap-layout sm:flex-row">
           <input
             type="email"
             placeholder="Your email"

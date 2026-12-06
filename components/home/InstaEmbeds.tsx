@@ -31,7 +31,7 @@ function getInstagramHandle(url: string): string {
 
 function getBentoSpanClass(index: number, isVideo: boolean): string {
   if (isVideo) {
-    return "col-span-1 sm:col-span-1 md:row-span-2 min-h-[24rem]";
+    return "col-span-1 row-span-2 min-h-[24rem]";
   }
   if (index === 0) {
     return "col-span-1 sm:col-span-2 md:col-span-2";
@@ -67,7 +67,7 @@ export default async function InstaEmbed({
       id="instagram-showcase"
       aria-label="Instagram community and trending products"
       className={cn(
-        "relative flex w-full flex-col justify-center overflow-hidden rounded-3xl border border-[#E1306C]/25 bg-card px-4 py-10 shadow-lg ring-1 ring-black/5 sm:px-8 lg:px-10 lg:py-12 dark:ring-white/10",
+        "relative flex w-full flex-col justify-center overflow-hidden rounded-3xl border border-[#E1306C]/25 bg-card p-card shadow-lg ring-1 ring-black/5 dark:ring-white/10",
         className,
       )}
     >
@@ -106,11 +106,11 @@ export default async function InstaEmbed({
         />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-content flex-col gap-section">
         {posts.length > 0 && (
-          <div className="mx-auto w-full max-w-5xl space-y-6">
+          <div className="mx-auto w-full max-w-5xl space-y-layout">
             {/* Editorial Header */}
-            <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
+            <div className="flex flex-col items-center justify-between gap-layout text-center sm:flex-row sm:text-left">
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E1306C] px-3 py-1 text-xs font-semibold text-white shadow-xs">
@@ -141,7 +141,7 @@ export default async function InstaEmbed({
                 href={instaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#E1306C] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#E1306C]/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#c8235a] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E1306C] focus-visible:ring-offset-2"
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#E1306C] px-control text-sm font-semibold text-white shadow-md shadow-[#E1306C]/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#c8235a] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E1306C] focus-visible:ring-offset-2"
               >
                 <FontAwesomeIcon icon={faInstagram} className="size-4" />
                 <span>Follow {instaHandle}</span>
@@ -153,7 +153,7 @@ export default async function InstaEmbed({
             </div>
 
             {/* Centered Bento Grid */}
-            <BentoGrid className="auto-rows-[15rem] grid-cols-1 gap-4 sm:auto-rows-[16rem] sm:grid-cols-2 md:grid-cols-3">
+            <BentoGrid className="auto-rows-[15rem] grid-cols-1 gap-layout sm:auto-rows-[16rem] sm:grid-cols-2 md:grid-cols-3">
               {posts.map((post, index) => {
                 const isVideo = post.media_type === "VIDEO";
                 const videoSrc = isVideo
@@ -270,7 +270,7 @@ export default async function InstaEmbed({
 
         {/* Merged Trending & Suggested Products Marquee */}
         {trendingItems.length > 0 && (
-          <div className="space-y-4 rounded-2xl border border-border/70 bg-background/70 p-4 backdrop-blur-xs sm:p-5">
+          <div className="space-y-layout rounded-2xl border border-border/70 bg-background/70 p-card backdrop-blur-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F56040] px-3 py-1 text-xs font-semibold text-white shadow-xs">

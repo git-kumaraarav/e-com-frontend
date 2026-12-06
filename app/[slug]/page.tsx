@@ -42,7 +42,7 @@ const ListingPage = async ({ params, searchParams }: ListingPageProps) => {
       : decodeURIComponent(slug);
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-layout">
       <div className="space-y-2">
         <Badge>{isNewlyLaunched ? "Just in" : "Collection"}</Badge>
         <h1 className="font-heading text-3xl font-semibold capitalize">

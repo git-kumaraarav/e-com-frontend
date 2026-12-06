@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
       <Card className="w-full max-w-2xl shadow-sm">
-        <CardContent className="flex flex-col items-center gap-5 p-8 text-center sm:p-12">
+        <CardContent className="flex flex-col items-center gap-layout p-card text-center">
           <div className="flex size-20 items-center justify-center rounded-full bg-primary/10 text-primary">
             <FontAwesomeIcon
               icon={faCompass}
