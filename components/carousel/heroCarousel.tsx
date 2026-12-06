@@ -1,43 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import Autoplay from "embla-carousel-autoplay";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faArrowRight,
-  faPause,
-  faPlay,
-} from "@fortawesome/free-solid-svg-icons";
+import { faPause, faPlay } from "@fortawesome/free-solid-svg-icons";
 import {
   Carousel,
   CarouselContent,
-  CarouselItem,
   CarouselNext,
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/carousel/carousel";
-import { BannerMedia } from "@/components/carousel/BannerMedia";
+import { BannerSlide, getDisplayTitle } from "@/components/carousel/BannerSlide";
 import { cn } from "@/lib/utils";
 import type { Banner } from "@/types/backend";
 
-function getDisplayTitle(banner: Banner): string | null {
-  const title = banner.title?.trim();
-  if (!title || title.toLowerCase() === "banner") return null;
-  return title;
-}
-
-function hasValidLink(url?: string | null): url is string {
-  return Boolean(url && url.trim() !== "" && url.trim() !== "#");
-}
-
-const HeroCaroursel = ({ banners }: { banners: Banner[] }) => {
+const HeroCarousel = ({ banners }: { banners: Banner[] }) => {
   const [api, setApi] = useState<CarouselApi>();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(banners.length > 1);
   const [statusAnnouncement, setStatusAnnouncement] = useState("");
   const hasInteractedRef = useRef(false);
   const settledIndexRef = useRef(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const isInViewportRef = useRef(true);
+  const userPausedRef = useRef(false);
 
   const hasMultipleSlides = banners.length > 1;
 
@@ -69,17 +56,42 @@ const HeroCaroursel = ({ banners }: { banners: Banner[] }) => {
       autoplay.stop();
     }
 
+    const carouselElement = carouselRef.current;
+    const observer =
+      carouselElement && typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              const isVisible =
+                entry.isIntersecting && entry.intersectionRatio >= 0.5;
+              isInViewportRef.current = isVisible;
+
+              if (!isVisible) {
+                autoplay?.stop();
+                return;
+              }
+
+              if (
+                autoplay &&
+                !prefersReducedMotion &&
+                !userPausedRef.current &&
+                !autoplay.isPlaying()
+              ) {
+                autoplay.play();
+              }
+            },
+            { threshold: [0, 0.5] },
+          )
+        : null;
+
+    if (carouselElement) observer?.observe(carouselElement);
+
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
       const snap = api.selectedScrollSnap();
       settledIndexRef.current = snap;
       setSelectedIndex(snap);
-      if (autoplay) {
-        setIsPlaying(autoplay.isPlaying());
-      } else {
-        setIsPlaying(false);
-      }
+      setIsPlaying(autoplay?.isPlaying() ?? false);
     });
 
     const handleSelect = () => {
@@ -111,6 +123,7 @@ const HeroCaroursel = ({ banners }: { banners: Banner[] }) => {
 
     return () => {
       cancelled = true;
+      observer?.disconnect();
       api.off("select", handleSelect);
       api.off("settle", handleSettle);
       api.off("autoplay:play", handlePlay);
@@ -123,9 +136,13 @@ const HeroCaroursel = ({ banners }: { banners: Banner[] }) => {
     if (!autoplay) return;
 
     if (autoplay.isPlaying()) {
+      userPausedRef.current = true;
       autoplay.stop();
     } else {
-      autoplay.play();
+      userPausedRef.current = false;
+      if (isInViewportRef.current) {
+        autoplay.play();
+      }
     }
   }, [api]);
 
@@ -133,6 +150,7 @@ const HeroCaroursel = ({ banners }: { banners: Banner[] }) => {
 
   return (
     <div
+      ref={carouselRef}
       className="group/hero relative w-full overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xl ring-1 ring-black/5 dark:ring-white/10"
       onKeyDownCapture={(event) => {
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -169,78 +187,16 @@ const HeroCaroursel = ({ banners }: { banners: Banner[] }) => {
         )}
 
         <CarouselContent className="ml-0">
-          {banners.map((item, index) => {
-            const displayTitle = getDisplayTitle(item);
-            const hasDestination = hasValidLink(item.url);
-            const isActive = index === selectedIndex;
-
-            const slideInner = (
-              <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[2/1] lg:aspect-[21/10]">
-                <BannerMedia
-                  src={item.imageUrl}
-                  alt={item.altText || displayTitle || "Featured banner"}
-                  isLcp={index === 0}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 94vw, 1216px"
-                  imageClassName={cn(
-                    "transition-transform duration-700 ease-out motion-reduce:transition-none",
-                    hasMultipleSlides && !isActive
-                      ? "scale-[1.03]"
-                      : "scale-100",
-                  )}
-                />
-
-                {(displayTitle || hasDestination) && (
-                  <>
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
-                    />
-                    <div
-                      className={cn(
-                        "pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-start justify-end p-4 sm:p-7",
-                        hasMultipleSlides && "pb-12 sm:pr-44 sm:pb-7",
-                      )}
-                    >
-                      {displayTitle && (
-                        <h2 className="max-w-xl font-heading text-lg font-bold tracking-tight text-white drop-shadow-sm sm:text-2xl lg:text-3xl">
-                          {displayTitle}
-                        </h2>
-                      )}
-                      {hasDestination && (
-                        <span className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/95 px-4 py-1.5 text-xs font-semibold text-zinc-950 shadow-sm transition-transform duration-200 group-hover/slide:translate-x-0.5 sm:text-sm">
-                          <span>Explore collection</span>
-                          <FontAwesomeIcon
-                            icon={faArrowRight}
-                            className="size-3"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            );
-
-            return (
-              <CarouselItem
-                key={item.id}
-                aria-label={`${index + 1} of ${banners.length}`}
-                className="pl-0"
-              >
-                {hasDestination ? (
-                  <Link
-                    href={item.url!}
-                    className="group/slide block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                  >
-                    {slideInner}
-                  </Link>
-                ) : (
-                  <div className="group/slide block w-full">{slideInner}</div>
-                )}
-              </CarouselItem>
-            );
-          })}
+          {banners.map((banner, index) => (
+            <BannerSlide
+              key={banner.id}
+              banner={banner}
+              index={index}
+              total={banners.length}
+              isActive={index === selectedIndex}
+              hasMultipleSlides={hasMultipleSlides}
+            />
+          ))}
         </CarouselContent>
 
         {hasMultipleSlides && (
@@ -308,4 +264,4 @@ const HeroCaroursel = ({ banners }: { banners: Banner[] }) => {
   );
 };
 
-export default HeroCaroursel;
+export default HeroCarousel;

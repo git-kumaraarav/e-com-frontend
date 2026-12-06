@@ -34,6 +34,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Code style and error handling
 
+- Code should be clean and modular as a human reviewer will review these code. "Most Important"
 - Use TypeScript and the `@/*` path alias for workspace imports.
 - Follow existing Tailwind utility-class and component patterns; reuse components from `components/ui/` before adding new primitives.
 - Preserve explicit error handling and user-facing error states. Log unexpected failures with useful context.
