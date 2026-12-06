@@ -1,5 +1,11 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faHeadset,
+  faIndianRupeeSign,
+  faShieldHalved,
+} from "@fortawesome/free-solid-svg-icons";
 import type { Product } from "@/types/backend";
 import { Badge } from "@/components/ui/badge";
 import { getProduct, listSizeVariants } from "@/lib/api";
@@ -7,6 +13,13 @@ import { attachSizeVariantIds } from "@/lib/product";
 import { ProductDetailPurchase } from "@/components/product/ui/ProductDetailPurchase";
 import { ProductImageGallery } from "@/components/product/ui/ProductImageGallery";
 import { RelatedVariants } from "@/components/product/ui/RelatedVariants";
+import { ExpandableDescription } from "@/components/product/ui/ExpandableDescription";
+
+const shoppingBenefits = [
+  { icon: faHeadset, label: "24x7 Support" },
+  { icon: faIndianRupeeSign, label: "Easy Returns" },
+  { icon: faShieldHalved, label: "Quality Assured" },
+];
 
 type ProductDetailsPageProps = {
   params: Promise<{
@@ -50,54 +63,90 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
   if (!productDetails) return <p>Product unavailable.</p>;
 
   return (
-    <article className="mx-auto flex w-full max-w-content flex-col overflow-hidden rounded-xl border bg-card shadow-md md:flex-row">
-      <div className="p-card md:w-1/2">
+    <div className="mx-auto grid w-full max-w-content items-start gap-layout lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <section
+        aria-label={`Images and shopping benefits for ${productDetails.title}`}
+        className="min-w-0 rounded-3xl border border-border/70 bg-card p-card shadow-sm sm:p-6 lg:p-8"
+      >
         <ProductImageGallery
           title={productDetails.title}
           primaryImage={productDetails.image}
           images={productDetails.images}
         />
-      </div>
-      <div className="flex flex-col gap-section p-card md:w-1/2">
-        <div className="space-y-2">
-          <Badge>{productDetails.category}</Badge>
-          <h1 className="text-3xl font-semibold md:text-4xl">
-            {productDetails.title}
-          </h1>
-        </div>
+        <ul
+          aria-label="Shopping benefits"
+          className="mt-5 grid grid-cols-3 gap-2 border-t border-border/70 pt-4 sm:gap-4"
+        >
+          {shoppingBenefits.map((benefit) => (
+            <li
+              key={benefit.label}
+              className="flex min-w-0 flex-col items-center gap-2 text-center"
+            >
+              <span className="flex size-9 items-center justify-center rounded-lg border border-border/70 bg-background text-primary shadow-xs">
+                <FontAwesomeIcon
+                  icon={benefit.icon}
+                  className="size-4"
+                  aria-hidden="true"
+                />
+              </span>
+              <span className="max-w-[12ch] text-balance text-[11px] leading-4 text-muted-foreground sm:text-xs">
+                {benefit.label}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <article className="min-w-0 rounded-3xl border border-border/70 bg-card p-card shadow-sm sm:p-6 lg:p-8">
+        <div className="flex flex-col gap-6">
+          <header className="space-y-3">
+            <Badge className="bg-primary/5 px-3 py-1 text-[11px] uppercase tracking-wider">
+              {productDetails.category}
+            </Badge>
+            <h1 className="text-balance font-heading text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+              {productDetails.title}
+            </h1>
+          </header>
 
-        <ProductDetailPurchase product={productDetails} />
+          <ProductDetailPurchase product={productDetails} />
 
-        <RelatedVariants
-          variants={productDetails.related_variants}
-          category={productDetails.category}
-        />
+          <RelatedVariants
+            variants={productDetails.related_variants}
+            category={productDetails.category}
+          />
 
-        <div className="space-y-layout border-t pt-layout">
-          <section className="space-y-2">
-            <h2 className="text-lg font-semibold">Description</h2>
-            <p className="leading-7 text-muted-foreground">
-              {productDetails.description || "No description available."}
-            </p>
-          </section>
-          {productDetails.attributes.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="text-lg font-semibold">Product details</h2>
-              <dl className="grid gap-3 sm:grid-cols-2">
-                {productDetails.attributes.map((attribute) => (
-                  <div key={attribute.id} className="rounded-md bg-muted/50 p-3">
-                    <dt className="text-sm font-semibold">{attribute.name}</dt>
-                    <dd className="mt-1 text-muted-foreground">
-                      {attribute.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+          <div className="space-y-6 border-t border-border/70 pt-6">
+            <section className="space-y-2.5">
+              <h2 className="font-heading text-lg font-semibold">Description</h2>
+              <ExpandableDescription
+                text={productDetails.description || "No description available."}
+              />
             </section>
-          )}
+            {productDetails.attributes.length > 0 && (
+              <section className="space-y-3.5">
+                <h2 className="font-heading text-lg font-semibold">
+                  Product details
+                </h2>
+                <dl className="grid gap-2.5 sm:grid-cols-2">
+                  {productDetails.attributes.map((attribute) => (
+                    <div
+                      key={attribute.id}
+                      className="min-w-0 rounded-xl border border-border/60 bg-muted/35 px-4 py-3"
+                    >
+                      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        {attribute.name}
+                      </dt>
+                      <dd className="mt-1 break-words text-sm font-medium">
+                        {attribute.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </div>
   );
 }
 
