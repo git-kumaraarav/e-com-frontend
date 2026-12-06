@@ -3347,7 +3347,7 @@
                             {
                                 "type": "string",
                                 "format": "uri",
-                                "maxLength": 1000
+                                "maxLength": 2048
                             },
                             {
                                 "type": "string",
@@ -3915,9 +3915,8 @@
                     },
                     "stock": {
                         "type": "integer",
-                        "maximum": 9223372036854775807,
-                        "minimum": 0,
-                        "format": "int64"
+                        "maximum": 2147483647,
+                        "minimum": 0
                     },
                     "size": {
                         "type": "string",
@@ -4200,9 +4199,8 @@
                     },
                     "stock": {
                         "type": "integer",
-                        "maximum": 9223372036854775807,
-                        "minimum": 0,
-                        "format": "int64"
+                        "maximum": 2147483647,
+                        "minimum": 0
                     },
                     "size": {
                         "type": "string",

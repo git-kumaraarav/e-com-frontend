@@ -795,7 +795,6 @@ export interface components {
         };
         PatchedSizeVariant: {
             readonly id?: number;
-            /** Format: int64 */
             stock?: number;
             size?: string;
             /** Format: decimal */
@@ -875,7 +874,6 @@ export interface components {
         };
         SizeVariant: {
             readonly id: number;
-            /** Format: int64 */
             stock?: number;
             size?: string;
             /** Format: decimal */
