@@ -73,30 +73,8 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
           primaryImage={productDetails.image}
           images={productDetails.images}
         />
-        <ul
-          aria-label="Shopping benefits"
-          className="mt-5 grid grid-cols-3 gap-2 border-t border-border/70 pt-4 sm:gap-4"
-        >
-          {shoppingBenefits.map((benefit) => (
-            <li
-              key={benefit.label}
-              className="flex min-w-0 flex-col items-center gap-2 text-center"
-            >
-              <span className="flex size-9 items-center justify-center rounded-lg border border-border/70 bg-background text-primary shadow-xs">
-                <FontAwesomeIcon
-                  icon={benefit.icon}
-                  className="size-4"
-                  aria-hidden="true"
-                />
-              </span>
-              <span className="max-w-[12ch] text-balance text-[11px] leading-4 text-muted-foreground sm:text-xs">
-                {benefit.label}
-              </span>
-            </li>
-          ))}
-        </ul>
       </section>
-      <article className="min-w-0 rounded-3xl border border-border/70 bg-card p-card shadow-sm sm:p-6 lg:p-8">
+      <article className="min-w-0 rounded-3xl border border-border/70 bg-card p-card shadow-sm sm:p-6 lg:p-8 scrollbar-thin scrollbar-track-card scrollbar-thumb-border/70 overflow-y-auto">
         <div className="flex flex-col gap-6">
           <header className="space-y-3">
             <Badge className="bg-primary/5 px-3 py-1 text-[11px] uppercase tracking-wider">
@@ -109,43 +87,66 @@ async function ProductDetailsContent({ params }: ProductDetailsPageProps) {
 
           <ProductDetailPurchase product={productDetails} />
 
+          <ul
+            aria-label="Shopping benefits"
+            className="mt-5 grid grid-cols-3 gap-2 pt-4 sm:gap-4"
+          >
+            {shoppingBenefits.map((benefit) => (
+              <li
+                key={benefit.label}
+                className="flex min-w-0 flex-col items-center gap-2 text-center"
+              >
+                <span className="flex size-9 items-center justify-center rounded-lg border border-border/70 bg-background text-primary shadow-xs">
+                  <FontAwesomeIcon
+                    icon={benefit.icon}
+                    className="size-4"
+                    aria-hidden="true"
+                  />
+                </span>
+                <span className="max-w-[12ch] text-balance text-[11px] leading-4 text-muted-foreground sm:text-xs">
+                  {benefit.label}
+                </span>
+              </li>
+            ))}
+          </ul>
           <RelatedVariants
             variants={productDetails.related_variants}
             category={productDetails.category}
           />
-
-          <div className="space-y-6 border-t border-border/70 pt-6">
-            <section className="space-y-2.5">
-              <h2 className="font-heading text-lg font-semibold">Description</h2>
-              <ExpandableDescription
-                text={productDetails.description || "No description available."}
-              />
+        </div>
+        <div className="space-y-6 pt-6">
+          <section className="space-y-2.5">
+            <h2 className="font-heading text-lg font-semibold">Description</h2>
+            <ExpandableDescription
+              text={productDetails.description || "No description available."}
+            />
+          </section>
+          {productDetails.attributes.length > 0 && (
+            <section className="space-y-3.5">
+              <h2 className="font-heading text-lg font-semibold">
+                Product details
+              </h2>
+              <dl className="grid gap-2.5 sm:grid-cols-2">
+                {productDetails.attributes.map((attribute) => (
+                  <div
+                    key={attribute.id}
+                    className="min-w-0 rounded-xl border border-border/60 bg-muted/35 px-4 py-3"
+                  >
+                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      {attribute.name}
+                    </dt>
+                    <dd className="mt-1 break-words text-sm font-medium">
+                      {attribute.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </section>
-            {productDetails.attributes.length > 0 && (
-              <section className="space-y-3.5">
-                <h2 className="font-heading text-lg font-semibold">
-                  Product details
-                </h2>
-                <dl className="grid gap-2.5 sm:grid-cols-2">
-                  {productDetails.attributes.map((attribute) => (
-                    <div
-                      key={attribute.id}
-                      className="min-w-0 rounded-xl border border-border/60 bg-muted/35 px-4 py-3"
-                    >
-                      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        {attribute.name}
-                      </dt>
-                      <dd className="mt-1 break-words text-sm font-medium">
-                        {attribute.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
-          </div>
+          )}
         </div>
       </article>
+
+
     </div>
   );
 }

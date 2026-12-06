@@ -29,9 +29,9 @@ export function RelatedVariants({
                 <Image
                   src={variant.image}
                   alt={variant.name}
-                  width={24}
-                  height={24}
-                  className="size-6 rounded object-cover"
+                  width={50}
+                  height={50}
+                  className="size-20 rounded object-cover"
                 />
               )}
               <span>{variant.name}</span>

@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPaperPlane } from "@fortawesome/free-solid-svg-icons";
+import info from "@/public/company_info.json";
 
 const Footer = ({ className }: { className?: string }) => {
   return (
@@ -12,16 +13,14 @@ const Footer = ({ className }: { className?: string }) => {
     >
       <div className="flex flex-col gap-layout">
         <h2 className="font-heading text-lg font-semibold">Our Story</h2>
-        <p className="text-sm leading-6 text-muted-foreground">
-          We are dedicated to providing quality products and a simple shopping experience.
-        </p>
+        <p className="text-sm leading-6 text-muted-foreground">{info.about_us}</p>
       </div>
 
       <div className="flex flex-col gap-layout">
         <h2 className="font-heading text-lg font-semibold">Contact Us</h2>
-        <p className="text-sm text-muted-foreground">work.kumaraarav@gmail.com</p>
-        <p className="text-sm text-muted-foreground">+1 (123) 456-7890</p>
-        <p className="text-sm text-muted-foreground">123 Main St, Anytown, USA</p>
+        <p className="text-sm text-muted-foreground">{info.contact.email}</p>
+        <p className="text-sm text-muted-foreground">{info.contact.phone}</p>
+        <p className="text-sm text-muted-foreground">{info.contact.address}</p>
       </div>
 
       <div className="flex flex-col gap-layout">
