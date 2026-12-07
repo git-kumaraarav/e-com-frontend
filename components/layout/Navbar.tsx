@@ -13,6 +13,8 @@ import {
   faUser,
   faUserPlus,
   faBoxOpen,
+  faBars,
+  faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
@@ -36,6 +38,7 @@ const Navbar = ({ className }: { className?: string }) => {
   const router = useRouter();
   const [isLoggingOut, startLogout] = useTransition();
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const logout = () => {
     setLogoutError(null);
@@ -54,12 +57,12 @@ const Navbar = ({ className }: { className?: string }) => {
   return (
     <header
       className={cn(
-        "sticky top-3 z-20 mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card/95 p-3 shadow-sm backdrop-blur",
+        "sticky top-3 z-20 mt-3 flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/95 p-3 shadow-sm backdrop-blur",
         className,
       )}
     >
-      <div className="flex shrink-0 items-center gap-2">
-        <Link href="/" className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2 md:flex-none">
+        <Link href="/" className="flex min-w-0 items-center gap-2">
           <Image
             src={i.logo_url}
             alt="Logo"
@@ -67,7 +70,7 @@ const Navbar = ({ className }: { className?: string }) => {
             height={36}
             className="rounded-lg object-cover"
           />
-          <span className="font-heading text-lg font-semibold">
+          <span className="truncate font-heading text-lg font-semibold">
             {i.company_name}
           </span>
         </Link>
@@ -77,13 +80,33 @@ const Navbar = ({ className }: { className?: string }) => {
         <SearchBox />
       </div>
 
-      <nav className="flex items-center gap-1">
-        <ThemeSync />
-        {logoutError && (
-          <p className="text-sm text-destructive" role="alert">
-            {logoutError}
-          </p>
-        )}
+      <ThemeSync />
+      <button
+        type="button"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+        aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-expanded={isMobileMenuOpen}
+        aria-controls="mobile-navigation"
+        onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+      >
+        <FontAwesomeIcon
+          icon={isMobileMenuOpen ? faXmark : faBars}
+          className="size-5"
+          aria-hidden="true"
+        />
+      </button>
+
+      <div className="order-last basis-full md:hidden">
+        <SearchBox />
+      </div>
+
+      {logoutError && (
+        <p className="basis-full text-sm text-destructive" role="alert">
+          {logoutError}
+        </p>
+      )}
+
+      <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
         {user ? (
           <NavigationMenu align="end">
             <NavigationMenuList className="flex items-center gap-1">
@@ -190,6 +213,90 @@ const Navbar = ({ className }: { className?: string }) => {
               </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
+        )}
+      </nav>
+
+      <nav
+        id="mobile-navigation"
+        className={cn(
+          "order-last basis-full flex-col gap-1 md:hidden",
+          isMobileMenuOpen ? "flex" : "hidden",
+        )}
+        aria-label="Mobile navigation"
+      >
+        {user ? (
+          <>
+            <Link
+              href="/u/manage-account"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
+            >
+              <FontAwesomeIcon icon={faUser} className="size-4" aria-hidden="true" />
+              Manage Account
+            </Link>
+            <Link
+              href="/u/wishlist"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
+            >
+              <FontAwesomeIcon icon={faHeart} className="size-4" aria-hidden="true" />
+              Wishlist
+            </Link>
+            <Link
+              href="/u/orders-and-returns"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
+            >
+              <FontAwesomeIcon icon={faBoxOpen} className="size-4" aria-hidden="true" />
+              Orders & Returns
+            </Link>
+            <Link
+              href="/u/cart"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
+            >
+              <FontAwesomeIcon icon={faCartShopping} className="size-4" aria-hidden="true" />
+              Cart
+              {cartCount > 0 && (
+                <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+            <button
+              type="button"
+              disabled={isLoggingOut}
+              aria-busy={isLoggingOut}
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                logout();
+              }}
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium hover:bg-muted disabled:opacity-50"
+            >
+              <FontAwesomeIcon icon={faRightFromBracket} className="size-4" aria-hidden="true" />
+              {isLoggingOut ? "Logging out..." : "Logout"}
+            </button>
+            <ThemeChanger />
+          </>
+        ) : (
+          <>
+            <Link
+              href="/login"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
+            >
+              <FontAwesomeIcon icon={faRightToBracket} className="size-4" aria-hidden="true" />
+              Login
+            </Link>
+            <Link
+              href="/register"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-primary hover:bg-muted"
+            >
+              <FontAwesomeIcon icon={faUserPlus} className="size-4" aria-hidden="true" />
+              Register
+            </Link>
+          </>
         )}
       </nav>
     </header>
