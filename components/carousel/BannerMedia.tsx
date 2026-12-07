@@ -94,7 +94,7 @@ export function BannerMedia({
         alt={alt}
         fill
         sizes={sizes}
-        quality={85}
+        quality={75}
         loading={isLcp ? "eager" : "lazy"}
         fetchPriority={isLcp ? "high" : "low"}
         onLoad={evaluateFit}

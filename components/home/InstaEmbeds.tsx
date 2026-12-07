@@ -19,6 +19,7 @@ import { listInstagramFeed } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import companyInfo from "@/public/company_info.json";
 import type { InstagramPost, Product } from "@/types/backend";
+import Image from "next/image";
 
 function getInstagramHandle(url: string): string {
   try {
@@ -185,11 +186,15 @@ export default async function InstaEmbed({
                           className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E1306C] focus-visible:ring-inset"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
+                          <Image
                             src={previewSrc ?? ""}
                             alt={captionText || "Instagram post"}
                             className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
                             loading="lazy"
+                            width={400}
+                            height={400}
+                            quality={75}
+                            sizes="(max-width: 768px) 100vw, 400px"
                           />
                         </a>
                       )}

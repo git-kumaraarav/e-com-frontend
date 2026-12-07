@@ -4,13 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   images: {
     dangerouslyAllowLocalIP:true, 
-    unoptimized: true,
+    qualities: [10, 40, 75],
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "fakestoreapi.com",
-        pathname: "/img/**",
-      },
       {
         protocol: "https",
         hostname: "i5.walmartimages.com",
@@ -29,7 +24,9 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "objectstorage.ap-hyderabad-1.oraclecloud.com",
-        pathname: "/n/axjfvljfemtx/b/mansion-bucket/o/**",
+      },
+      { protocol: "https",
+        hostname: "**.cdninstagram.com"
       },
     ],
   },

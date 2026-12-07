@@ -3,10 +3,10 @@ import Hero from "@/components/home/Hero";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import ProductHighlights from "@/components/home/ProductHighlights";
 import CustomOrders from "@/components/home/CustomOrders";
-import InstaEmbed from "@/components/home/InstaEmbeds";
 import { TopPatternBackdrop } from "@/components/home/TopPatternBackdrop";
 import { listNewlyLaunchedPage, listProducts } from "@/lib/api";
 import type { Product } from "@/types/backend";
+import InstaEmbed from "@/components/home/InstaEmbeds";
 
 export const instant = false;
 
