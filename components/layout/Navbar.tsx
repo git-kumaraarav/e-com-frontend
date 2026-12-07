@@ -96,9 +96,7 @@ const Navbar = ({ className }: { className?: string }) => {
         />
       </button>
 
-      <div className="order-last basis-full md:hidden">
-        <SearchBox />
-      </div>
+
 
       {logoutError && (
         <p className="basis-full text-sm text-destructive" role="alert">
@@ -210,6 +208,7 @@ const Navbar = ({ className }: { className?: string }) => {
                   <FontAwesomeIcon icon={faUserPlus} className="size-4" aria-hidden="true" />
                   Register
                 </NavigationMenuLink>
+
               </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
@@ -224,6 +223,9 @@ const Navbar = ({ className }: { className?: string }) => {
         )}
         aria-label="Mobile navigation"
       >
+        <div className="order-last basis-full md:hidden">
+          <SearchBox />
+        </div>
         {user ? (
           <>
             <Link
@@ -276,7 +278,6 @@ const Navbar = ({ className }: { className?: string }) => {
               <FontAwesomeIcon icon={faRightFromBracket} className="size-4" aria-hidden="true" />
               {isLoggingOut ? "Logging out..." : "Logout"}
             </button>
-            <ThemeChanger />
           </>
         ) : (
           <>
@@ -298,6 +299,7 @@ const Navbar = ({ className }: { className?: string }) => {
             </Link>
           </>
         )}
+        <ThemeChanger />
       </nav>
     </header>
   );
