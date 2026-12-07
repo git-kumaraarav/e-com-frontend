@@ -3360,6 +3360,11 @@
                         "format": "uri",
                         "nullable": true
                     },
+                    "postimage": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
                     "thumbnail_url": {
                         "nullable": true,
                         "oneOf": [

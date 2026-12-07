@@ -207,7 +207,8 @@ export function InstaShowcase({
                   const videoSrc = isVideo
                     ? post.saved_video || post.video || post.media_url
                     : null;
-                  const previewSrc = post.thumbnail_url || post.media_url;
+                  const previewSrc =
+                    post.postimage || post.thumbnail_url || post.media_url;
                   if (!videoSrc && !previewSrc) return null;
                   const captionText = post.caption || post.description || "";
 
@@ -222,7 +223,7 @@ export function InstaShowcase({
                       {videoSrc ? (
                         <InstaVideo
                           src={videoSrc}
-                          poster={post.thumbnail_url || undefined}
+                          poster={post.postimage || post.thumbnail_url || undefined}
                           label={captionText || "Instagram reel"}
                         />
                       ) : (

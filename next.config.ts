@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   images: {
     dangerouslyAllowLocalIP:true, 
+    unoptimized: true,
     qualities: [10, 40, 75],
     remotePatterns: [
       {

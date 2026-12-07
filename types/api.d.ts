@@ -626,6 +626,8 @@ export interface components {
             media_url?: (string) | null;
             /** Format: uri */
             video?: string | null;
+            /** Format: uri */
+            postimage?: string | null;
             thumbnail_url?: (string) | null;
             /** Format: uri */
             permalink: string;
