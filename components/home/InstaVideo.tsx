@@ -22,21 +22,25 @@ export function InstaVideo({ src, poster, label }: InstaVideoProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [hasEnteredViewport, setHasEnteredViewport] = useState(false);
+  const [isInPlaybackRange, setIsInPlaybackRange] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || typeof IntersectionObserver === "undefined") return;
+    if (!video) return;
+    if (typeof IntersectionObserver === "undefined") {
+      video.src = src;
+      video.preload = "metadata";
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-            void video.play().catch(() => {
-              // Ignore autoplay rejections from browser policies.
-            });
-          } else {
-            video.pause();
-          }
+          if (entry.isIntersecting) setHasEnteredViewport(true);
+          setIsInPlaybackRange(
+            entry.isIntersecting && entry.intersectionRatio >= 0.5,
+          );
         }
       },
       { threshold: [0, 0.5] },
@@ -47,7 +51,20 @@ export function InstaVideo({ src, poster, label }: InstaVideoProps) {
       observer.disconnect();
       video.pause();
     };
-  }, []);
+  }, [src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !hasEnteredViewport) return;
+
+    if (isInPlaybackRange) {
+      void video.play().catch(() => {
+        // Ignore autoplay rejections from browser policies.
+      });
+    } else {
+      video.pause();
+    }
+  }, [hasEnteredViewport, isInPlaybackRange]);
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -70,13 +87,13 @@ export function InstaVideo({ src, poster, label }: InstaVideoProps) {
     <div className="relative h-full w-full bg-black">
       <video
         ref={videoRef}
-        src={src}
+        src={hasEnteredViewport ? src : undefined}
         poster={poster}
         aria-label={label}
         muted={isMuted}
         loop
         playsInline
-        preload="metadata"
+        preload={hasEnteredViewport ? "metadata" : "none"}
         onClick={togglePlay}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
