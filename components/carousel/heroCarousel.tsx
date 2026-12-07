@@ -168,24 +168,6 @@ const HeroCarousel = ({ banners }: { banners: Banner[] }) => {
         aria-label="Featured collections carousel"
         className="w-full"
       >
-        {hasMultipleSlides && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/45 px-3 py-1 text-[11px] font-medium tracking-wider text-white/95 tabular-nums shadow-sm backdrop-blur-md sm:top-4 sm:left-5"
-          >
-            <span
-              className={cn(
-                "size-1.5 rounded-full transition-colors",
-                isPlaying ? "bg-emerald-400" : "bg-white/60",
-              )}
-            />
-            <span>
-              {String(selectedIndex + 1).padStart(2, "0")} /{" "}
-              {String(banners.length).padStart(2, "0")}
-            </span>
-          </div>
-        )}
-
         <CarouselContent className="ml-0">
           {banners.map((banner, index) => (
             <BannerSlide
@@ -205,8 +187,8 @@ const HeroCarousel = ({ banners }: { banners: Banner[] }) => {
               hasInteractedRef.current = true;
             }}
           >
-            <CarouselPrevious className="left-3 z-20 flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/70 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-30 sm:left-4 sm:size-11 md:opacity-0 md:group-hover/hero:opacity-100 md:focus-visible:opacity-100" />
-            <CarouselNext className="right-3 z-20 flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/70 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-30 sm:right-4 sm:size-11 md:opacity-0 md:group-hover/hero:opacity-100 md:focus-visible:opacity-100" />
+            <CarouselPrevious className="hidden left-3 z-20 size-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/70 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-30 sm:left-4 sm:size-11 md:opacity-0 md:group-hover/hero:opacity-100 md:focus-visible:opacity-100 lg:flex" />
+            <CarouselNext className="hidden right-3 z-20 size-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-black/70 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-30 sm:right-4 sm:size-11 md:opacity-0 md:group-hover/hero:opacity-100 md:focus-visible:opacity-100 lg:flex"/>
 
             <div className="absolute right-3 bottom-3 z-20 flex items-center gap-1 rounded-full border border-white/20 bg-black/45 px-2 py-1 shadow-lg backdrop-blur-md sm:right-5 sm:bottom-4">
               <nav aria-label="Choose a slide" className="flex items-center">
